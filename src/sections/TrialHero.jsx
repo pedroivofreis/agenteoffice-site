@@ -71,25 +71,28 @@ export default function TrialHero({ onGerar, onArquivo }) {
             <div className="inline-block bg-[#eef6f6] text-ink font-semibold text-[14.5px] px-4 py-2.5 border border-brand-400 border-b-0 rounded-t-xl">
               ✦ Monte a viagem do seu cliente
             </div>
-            <div className="flex items-center gap-2.5 border-[1.5px] border-slate-300 rounded-b-xl rounded-tr-xl p-1 pl-4 focus-within:border-ink">
+            <form
+              onSubmit={(e) => { e.preventDefault(); enviar() }}
+              className="flex items-center gap-2.5 border-[1.5px] border-slate-300 rounded-b-xl rounded-tr-xl p-1 pl-4 focus-within:border-ink"
+            >
               <Search size={20} className="text-slate-400 shrink-0" />
               <input
                 id={ID_CAMPO_VIAGEM}
                 ref={campo}
                 value={texto}
                 onChange={(e) => { setTexto(e.target.value); if (guia) setGuia(false) }}
-                onKeyDown={(e) => e.key === 'Enter' && enviar()}
+                enterKeyHint="send"
                 placeholder="Casal, Porto de Galinhas, 7 noites, saída GRU…"
                 className="flex-1 border-none outline-none text-base py-3.5 min-w-0 placeholder:text-slate-400"
               />
               <button
-                onClick={() => enviar()}
+                type="submit"
                 aria-label="Gerar"
                 className="w-14 h-[52px] shrink-0 rounded-xl bg-coral-500 hover:bg-coral-600 shadow-glow grid place-content-center transition-colors"
               >
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M3 20v-6l8-2-8-2V4l19 8z" /></svg>
               </button>
-            </div>
+            </form>
             {guia && (
               <p role="status" data-testid="guia-campo" className="mt-2.5 px-1 text-[13.5px] leading-snug font-semibold text-ink">
                 Comece por aqui: escreva a viagem que você está cotando (destino, quando, quantas pessoas e o valor)
