@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { EXEMPLO_PROPOSTA, datasDoExemplo, emReais } from '../lib/exemploProposta.js'
 
 // Prévia da proposta no hero: mostra, em vez de prometer, o que sai em 1 minuto.
 // Versão enxuta da proposta do TurboSection — os blocos entram um a um.
@@ -14,6 +15,7 @@ export default function PropostaMock() {
   }, [visiveis])
 
   const on = (nome) => BLOCOS.indexOf(nome) < visiveis
+  const { dias } = datasDoExemplo()
 
   return (
     <div className="relative w-full max-w-[330px] mx-auto">
@@ -44,8 +46,8 @@ export default function PropostaMock() {
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-black/10" />
             <div className="absolute left-3.5 right-3.5 bottom-3">
               <div className="text-[9px] font-bold text-white/80 tracking-wide">SONHOS VIAGENS</div>
-              <div className="text-[15px] font-extrabold text-white leading-tight font-display">Lua de Mel — Toscana &amp; Roma</div>
-              <div className="text-[10px] text-white/85 mt-0.5">Europa · 12 dias · 2 pessoas</div>
+              <div className="text-[15px] font-extrabold text-white leading-tight font-display">{EXEMPLO_PROPOSTA.titulo}</div>
+              <div className="text-[10px] text-white/85 mt-0.5">Europa · {dias} dias · {EXEMPLO_PROPOSTA.viajantes} pessoas</div>
             </div>
           </div>
 
@@ -100,7 +102,7 @@ export default function PropostaMock() {
               <div className="bg-[#114552] rounded-xl px-3.5 py-3 flex items-center justify-between">
                 <div>
                   <div className="text-[8.5px] font-bold text-white/60 tracking-wide">INVESTIMENTO TOTAL</div>
-                  <div className="text-[16px] font-extrabold text-white leading-tight">R$ 28.400</div>
+                  <div className="text-[16px] font-extrabold text-white leading-tight">{emReais(EXEMPLO_PROPOSTA.total)}</div>
                 </div>
                 <div className="text-[9px] text-white/70 text-right leading-tight">
                   em até<br /><strong className="text-white">10x</strong>

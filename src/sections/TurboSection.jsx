@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { Send, CheckCheck } from 'lucide-react';
+import { EXEMPLO_PROPOSTA, datasDoExemplo, emReais } from '../lib/exemploProposta.js';
 
 // Proposta showcase — portada do site antigo (com imagens nos cards), tema escuro.
 export default function TurboSection() {
   const [photoIdx, setPhotoIdx] = useState(0);
   const [photo2Idx, setPhoto2Idx] = useState(0);
+  const datas = datasDoExemplo();
 
   const PHOTOS1 = [
     'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800&fit=crop',
@@ -125,9 +127,9 @@ export default function TurboSection() {
                     <img src="/logo_hor_white.png" alt="logo" className="h-5 w-auto opacity-90" />
                   </div>
                   <div>
-                    <h3 className="text-white font-black text-xl mb-2 drop-shadow-lg">Lua de Mel — Toscana & Roma</h3>
+                    <h3 className="text-white font-black text-xl mb-2 drop-shadow-lg">{EXEMPLO_PROPOSTA.titulo}</h3>
                     <div className="flex gap-2 flex-wrap">
-                      {['📅 14–22 Abr 2026', '👥 2 viajantes', 'Casal Ferreira'].map((t, i) => (
+                      {[`📅 ${datas.periodo}`, `👥 ${EXEMPLO_PROPOSTA.viajantes} viajantes`, 'Casal Ferreira'].map((t, i) => (
                         <span key={i} className="text-white/80 text-[10px] font-medium bg-black/25 px-2 py-0.5 rounded-full backdrop-blur-sm">{t}</span>
                       ))}
                     </div>
@@ -185,13 +187,13 @@ export default function TurboSection() {
                       photos={PHOTOS1} idx={photoIdx} setIdx={setPhotoIdx}
                       name="Castello di Casole" location="Toscana, Itália"
                       stars="⭐⭐⭐⭐⭐" regime="☕ Café da manhã"
-                      checkin="14/04" checkout="18/04" nights="4" price="✓ Incluso"
+                      checkin={datas.ida} checkout={datas.troca} nights="4" price="✓ Incluso"
                       desc="Hotel boutique histórico em meio aos vinhedos toscanos. Quarto superior com vista para a colina, spa e piscina infinity exclusivos." />
                     <HotelCard
                       photos={PHOTOS2} idx={photo2Idx} setIdx={setPhoto2Idx}
                       name="Hotel de Russie" location="Roma, Itália"
                       stars="⭐⭐⭐⭐⭐" regime="🍽 Meia pensão"
-                      checkin="18/04" checkout="22/04" nights="4" price="✓ Incluso"
+                      checkin={datas.troca} checkout={datas.volta} nights="4" price="✓ Incluso"
                       desc="Ícone romano a 2 min da Piazza del Popolo. Jardins secretos, suíte deluxe com banheira e café da manhã no terraço com vista para o Vaticano." />
                   </div>
                 </div>
@@ -226,9 +228,9 @@ export default function TurboSection() {
                   </div>
                   <div className="divide-y divide-slate-50">
                     {[
-                      { desc: 'FCO → Castello di Casole (Van privativa)', data: '14/04 · Chegada' },
-                      { desc: 'Toscana → Roma (Van privativa)', data: '18/04 · Transferência' },
-                      { desc: 'Hotel de Russie → FCO', data: '22/04 · Saída 06h' },
+                      { desc: 'FCO → Castello di Casole (Van privativa)', data: `${datas.ida} · Chegada` },
+                      { desc: 'Toscana → Roma (Van privativa)', data: `${datas.troca} · Transferência` },
+                      { desc: 'Hotel de Russie → FCO', data: `${datas.volta} · Saída 06h` },
                     ].map((t, i) => (
                       <div key={i} className="px-3 py-2 flex items-center gap-2">
                         <div className="w-6 h-6 rounded-lg bg-slate-50 flex items-center justify-center shrink-0 text-xs">🚌</div>
@@ -258,7 +260,7 @@ export default function TurboSection() {
                       </div>
                     </div>
                     <div className="text-right shrink-0">
-                      <div className="text-[8px] text-slate-400 font-bold">14 dias · 2 pax</div>
+                      <div className="text-[8px] text-slate-400 font-bold">{datas.dias} dias · {EXEMPLO_PROPOSTA.viajantes} pax</div>
                       <div className="text-[10px] font-black text-[#114552]">✓ Incluso</div>
                     </div>
                   </div>
@@ -281,8 +283,8 @@ export default function TurboSection() {
                     <div className="flex items-start justify-between mb-3">
                       <div>
                         <div className="text-[9px] font-black uppercase tracking-widest text-white/50 mb-1">Investimento total</div>
-                        <div className="text-3xl font-black text-white">R$ 24.048</div>
-                        <div className="text-[10px] text-white/50 mt-0.5">Para 2 viajantes · R$ 12.024 / pessoa</div>
+                        <div className="text-3xl font-black text-white">{emReais(EXEMPLO_PROPOSTA.total)}</div>
+                        <div className="text-[10px] text-white/50 mt-0.5">Para {EXEMPLO_PROPOSTA.viajantes} viajantes · {emReais(EXEMPLO_PROPOSTA.total / EXEMPLO_PROPOSTA.viajantes)} / pessoa</div>
                       </div>
                       <button className="bg-white text-[#0F766E] font-black text-xs px-4 py-2.5 rounded-xl shadow-lg whitespace-nowrap">✓ Aprovar viagem</button>
                     </div>
