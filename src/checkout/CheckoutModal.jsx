@@ -4,40 +4,33 @@ import { PLANS, NOTA_MIGRACAO, LINHA_CREDIBILIDADE } from '../lib/data.js';
 import { precoDoPlano } from '../lib/precos.js';
 import TogglePeriodo from '../components/TogglePeriodo.jsx';
 import { assinarPlano, urlEntrarNoApp } from './api.js';
+import { erroCpfOuCnpj, erroEmail, erroTelefone, focarPrimeiroInvalido, maskCpfCnpj, maskTelefone } from '../lib/validacao.js';
 
 export const INPUT = 'w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-[15px] text-ink placeholder-slate-400 focus:outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-400/20';
+const INPUT_ERRO = 'w-full rounded-xl border border-red-500 bg-red-50/40 px-4 py-3 text-[15px] text-ink placeholder-slate-400 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20';
 
-export function maskPhoneBR(raw) {
-  const d = String(raw || '').replace(/\D/g, '').slice(0, 11);
-  if (!d) return '';
-  if (d.length <= 2) return `(${d}`;
-  const r = d.slice(2);
-  if (r.length <= 4) return `(${d.slice(0, 2)}) ${r}`;
-  const c = r.length - 4;
-  return `(${d.slice(0, 2)}) ${r.slice(0, c)}-${r.slice(c)}`;
-}
-
-function maskCpfCnpj(raw) {
-  const d = String(raw || '').replace(/\D/g, '').slice(0, 14);
-  if (d.length <= 11) {
-    return d.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2');
-  }
-  return d.replace(/^(\d{2})(\d)/, '$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3')
-    .replace(/\.(\d{3})(\d)/, '.$1/$2').replace(/(\d{4})(\d)/, '$1-$2');
-}
+export const classeInput = (erro) => (erro ? INPUT_ERRO : INPUT);
 
 const usuarioDoEmail = (email) =>
   String(email || '').split('@')[0].toLowerCase().normalize('NFKD').replace(/[^a-z0-9._-]/g, '').slice(0, 24);
 
-export function Campo({ label, dica, children }) {
+export function Campo({ label, dica, erro, children }) {
   return (
     <label className="block">
       <span className="block text-[13px] font-bold text-ink mb-1.5">{label}</span>
       {children}
-      {dica && <span className="block text-[12px] text-slate-400 mt-1">{dica}</span>}
+      {erro
+        ? <span role="alert" className="block text-[12px] font-semibold text-red-600 mt-1">{erro}</span>
+        : dica && <span className="block text-[12px] text-slate-400 mt-1">{dica}</span>}
     </label>
   );
 }
+
+const REGRAS_CHECKOUT = {
+  agencia_email: erroEmail,
+  agencia_telefone: erroTelefone,
+  agencia_cnpj: (v) => (String(v || '').trim() ? erroCpfOuCnpj(v) : 'Informe um CPF ou CNPJ — vai na nota fiscal.'),
+};
 
 // Checkout simples: um formulário só. Ao confirmar, abre a fatura do Asaas numa aba nova
 // e entra no app já logado — a conta funciona antes de o pagamento compensar.
@@ -52,8 +45,10 @@ export default function CheckoutModal({ planoSlug, periodicidadeInicial = 'anual
   const [mostrarCupom, setMostrarCupom] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState('');
+  const [erros, setErros] = useState({});
   const [pronto, setPronto] = useState(null); // { fatura, app }
   const primeiro = useRef(null);
+  const formRef = useRef(null);
 
   useEffect(() => {
     primeiro.current?.focus();
@@ -67,8 +62,9 @@ export default function CheckoutModal({ planoSlug, periodicidadeInicial = 'anual
   const preco = precoDoPlano(plano.slug, periodicidade);
   const set = (k) => (e) => {
     let v = e.target.value;
-    if (k === 'agencia_telefone') v = maskPhoneBR(v);
+    if (k === 'agencia_telefone') v = maskTelefone(v);
     if (k === 'agencia_cnpj') v = maskCpfCnpj(v);
+    if (erros[k]) setErros((atual) => ({ ...atual, [k]: REGRAS_CHECKOUT[k](v) }));
     if (k === 'admin_username') { v = v.toLowerCase().replace(/\s/g, ''); setUsuarioMexido(true); }
     if (k === 'coupon') v = v.toUpperCase();
     setForm((f) => {
@@ -78,11 +74,19 @@ export default function CheckoutModal({ planoSlug, periodicidadeInicial = 'anual
     });
   };
 
+  const validarCampo = (k) => () => {
+    if (String(form[k] || '').trim()) setErros((atual) => ({ ...atual, [k]: REGRAS_CHECKOUT[k](form[k]) }));
+  };
+
   async function enviar(e) {
     e.preventDefault();
     setErro('');
-    const doc = form.agencia_cnpj.replace(/\D/g, '');
-    if (doc.length !== 11 && doc.length !== 14) { setErro('Informe um CPF (11 dígitos) ou CNPJ (14 dígitos) — vai na nota fiscal.'); return; }
+    const novos = Object.fromEntries(Object.entries(REGRAS_CHECKOUT).map(([k, regra]) => [k, regra(form[k])]));
+    setErros(novos);
+    if (Object.values(novos).some(Boolean)) {
+      focarPrimeiroInvalido(formRef.current, novos, Object.keys(REGRAS_CHECKOUT));
+      return;
+    }
     if (form.admin_senha.length < 6) { setErro('A senha precisa ter pelo menos 6 caracteres.'); return; }
 
     // A aba da fatura abre JÁ no clique: depois do await o navegador bloquearia o pop-up.
@@ -173,7 +177,7 @@ export default function CheckoutModal({ planoSlug, periodicidadeInicial = 'anual
               )}
             </div>
           ) : (
-            <form onSubmit={enviar} className="space-y-4">
+            <form ref={formRef} onSubmit={enviar} className="space-y-4">
               <div>
                 <h2 id="checkout-titulo" className="font-display font-extrabold text-2xl text-ink pr-10">Assinar o {plano.name}</h2>
                 <p className="mt-1 text-[14px] text-slate-500">Você entra no sistema assim que confirmar. Sem esperar o pagamento.</p>
@@ -185,15 +189,15 @@ export default function CheckoutModal({ planoSlug, periodicidadeInicial = 'anual
                 <Campo label="Seu nome">
                   <input required value={form.admin_nome} onChange={set('admin_nome')} placeholder="Ex.: Rafaela Moura" className={INPUT} />
                 </Campo>
-                <Campo label="E-mail">
-                  <input required type="email" value={form.agencia_email} onChange={set('agencia_email')} placeholder="voce@suaagencia.com.br" className={INPUT} />
+                <Campo label="E-mail" erro={erros.agencia_email}>
+                  <input required type="email" name="agencia_email" aria-invalid={erros.agencia_email ? true : undefined} value={form.agencia_email} onChange={set('agencia_email')} onBlur={validarCampo('agencia_email')} placeholder="voce@suaagencia.com.br" className={classeInput(erros.agencia_email)} />
                 </Campo>
-                <Campo label="WhatsApp">
-                  <input required inputMode="numeric" value={form.agencia_telefone} onChange={set('agencia_telefone')} placeholder="(11) 98765-4321" className={INPUT} />
+                <Campo label="WhatsApp" erro={erros.agencia_telefone}>
+                  <input required inputMode="tel" name="agencia_telefone" aria-invalid={erros.agencia_telefone ? true : undefined} value={form.agencia_telefone} onChange={set('agencia_telefone')} onBlur={validarCampo('agencia_telefone')} placeholder="(11) 98765-4321" className={classeInput(erros.agencia_telefone)} />
                 </Campo>
               </div>
-              <Campo label="CPF ou CNPJ" dica="Para a nota fiscal e a cobrança no Asaas.">
-                <input required inputMode="numeric" value={form.agencia_cnpj} onChange={set('agencia_cnpj')} placeholder="000.000.000-00 ou 00.000.000/0001-00" className={INPUT} />
+              <Campo label="CPF ou CNPJ" dica="Para a nota fiscal e a cobrança no Asaas." erro={erros.agencia_cnpj}>
+                <input required inputMode="numeric" name="agencia_cnpj" aria-invalid={erros.agencia_cnpj ? true : undefined} value={form.agencia_cnpj} onChange={set('agencia_cnpj')} onBlur={validarCampo('agencia_cnpj')} placeholder="000.000.000-00 ou 00.000.000/0001-00" className={classeInput(erros.agencia_cnpj)} />
               </Campo>
               <div className="grid sm:grid-cols-2 gap-4">
                 <Campo label="Usuário para entrar">
