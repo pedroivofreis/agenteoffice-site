@@ -138,24 +138,24 @@ export default function Chat({ textoInicial, onCompleto, onVoltar }) {
           </div>
         )}
 
-        <div className="flex gap-2 p-3.5 bg-[#f4f6f9]">
+        <form onSubmit={(e) => { e.preventDefault(); responder() }} className="flex gap-2 p-3.5 bg-[#f4f6f9]">
           <input
             ref={campo}
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && responder()}
+            enterKeyHint="send"
             disabled={pensando}
             placeholder="Responda aqui…"
             className="flex-1 border-[1.5px] border-slate-200 rounded-full px-4 py-2.5 text-[14.5px] outline-none bg-white focus:border-[#0C6B63]"
           />
           <button
-            onClick={() => responder()}
+            type="submit"
             aria-label="Enviar"
             className="w-11 h-11 rounded-full shrink-0 bg-[#0C6B63] hover:bg-[#0A5C55] grid place-content-center text-white"
           >
             <Send size={17} />
           </button>
-        </div>
+        </form>
       </div>
 
       <p className="text-brand-300 text-[13px] mt-4">Faltam só alguns detalhes pra sua proposta ficar pronta.</p>
