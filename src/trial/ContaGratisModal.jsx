@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { X, Loader2, ArrowRight } from 'lucide-react';
-import { INPUT, Campo, maskPhoneBR } from '../checkout/CheckoutModal.jsx';
+import { INPUT, Campo, classeInput } from '../checkout/CheckoutModal.jsx';
+import { erroEmail, erroTelefone, focarPrimeiroInvalido, maskTelefone } from '../lib/validacao.js';
 import { NOTA_TESTE } from '../lib/ui.jsx';
 import { criarContaGratis, urlDoApp } from './api.js';
 
@@ -14,8 +15,10 @@ export default function ContaGratisModal({ onFechar }) {
   const [form, setForm] = useState({ email: '', agencia: '', senha: '', whatsapp: '' });
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState('');
+  const [erros, setErros] = useState({});
   const [jaTemConta, setJaTemConta] = useState(false);
   const primeiro = useRef(null);
+  const formRef = useRef(null);
 
   useEffect(() => {
     primeiro.current?.focus();
@@ -25,9 +28,19 @@ export default function ContaGratisModal({ onFechar }) {
     return () => { window.removeEventListener('keydown', esc); document.body.style.overflow = ''; };
   }, [onFechar]);
 
+  const regras = {
+    email: erroEmail,
+    whatsapp: (v) => (String(v || '').trim() ? erroTelefone(v) : 'Informe o WhatsApp com DDD.'),
+  };
+
   const set = (k) => (e) => {
-    const v = k === 'whatsapp' ? maskPhoneBR(e.target.value) : e.target.value;
+    const v = k === 'whatsapp' ? maskTelefone(e.target.value) : e.target.value;
     setForm((f) => ({ ...f, [k]: v }));
+    if (erros[k]) setErros((atual) => ({ ...atual, [k]: regras[k](v) }));
+  };
+
+  const validarCampo = (k) => () => {
+    if (String(form[k] || '').trim()) setErros((atual) => ({ ...atual, [k]: regras[k](form[k]) }));
   };
 
   async function criar(e) {
@@ -35,7 +48,12 @@ export default function ContaGratisModal({ onFechar }) {
     setErro('');
     setJaTemConta(false);
     if (form.senha.length < 6) { setErro('A senha precisa ter pelo menos 6 caracteres.'); return; }
-    if (form.whatsapp.replace(/\D/g, '').length < 10) { setErro('Informe o WhatsApp com DDD.'); return; }
+    const novos = { email: regras.email(form.email), whatsapp: regras.whatsapp(form.whatsapp) };
+    setErros(novos);
+    if (novos.email || novos.whatsapp) {
+      focarPrimeiroInvalido(formRef.current, novos, ['email', 'whatsapp']);
+      return;
+    }
     setEnviando(true);
     try {
       const conta = await criarContaGratis({
@@ -61,14 +79,15 @@ export default function ContaGratisModal({ onFechar }) {
           <X size={18} />
         </button>
 
-        <form onSubmit={criar} className="space-y-4">
+        <form ref={formRef} onSubmit={criar} className="space-y-4">
           <div>
             <h2 id="conta-gratis-titulo" className="font-display font-extrabold text-2xl text-ink pr-10">Crie sua conta grátis</h2>
             <p className="mt-1 text-[14px] text-slate-500">Leva meio minuto. Você já entra no AgenteOffice e monta a sua primeira viagem.</p>
           </div>
-          <Campo label="Seu e-mail">
-            <input ref={primeiro} required type="email" autoComplete="email" value={form.email} onChange={set('email')}
-              placeholder="voce@suaagencia.com.br" className={INPUT} />
+          <Campo label="Seu e-mail" erro={erros.email}>
+            <input ref={primeiro} required type="email" name="email" autoComplete="email" value={form.email} onChange={set('email')}
+              onBlur={validarCampo('email')} aria-invalid={erros.email ? true : undefined}
+              placeholder="voce@suaagencia.com.br" className={classeInput(erros.email)} />
           </Campo>
           <Campo label="Nome da agência">
             <input required autoComplete="organization" value={form.agencia} onChange={set('agencia')}
@@ -78,9 +97,10 @@ export default function ContaGratisModal({ onFechar }) {
             <input required type="password" autoComplete="new-password" minLength={6} value={form.senha} onChange={set('senha')}
               placeholder="••••••" className={INPUT} />
           </Campo>
-          <Campo label="WhatsApp">
-            <input required inputMode="numeric" autoComplete="tel" value={form.whatsapp} onChange={set('whatsapp')}
-              placeholder="(11) 98765-4321" className={INPUT} />
+          <Campo label="WhatsApp" erro={erros.whatsapp}>
+            <input required inputMode="tel" name="whatsapp" autoComplete="tel" value={form.whatsapp} onChange={set('whatsapp')}
+              onBlur={validarCampo('whatsapp')} aria-invalid={erros.whatsapp ? true : undefined}
+              placeholder="(11) 98765-4321" className={classeInput(erros.whatsapp)} />
           </Campo>
 
           {erro && <p className="text-[13px] font-semibold text-red-600 bg-red-50 rounded-lg px-3 py-2">{erro}</p>}

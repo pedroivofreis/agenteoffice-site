@@ -1,18 +1,9 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { ArrowRight, Check, Loader2 } from 'lucide-react'
 import { criarContaTrial, urlDoApp } from './api.js'
+import { erroTelefone, maskTelefone } from '../lib/validacao.js'
 
 const APP_URL = import.meta.env.VITE_APP_URL || 'https://app.agenteoffice.com.br'
-
-function maskPhoneBR(raw) {
-  const digits = String(raw || '').replace(/\D/g, '').slice(0, 11)
-  if (!digits) return ''
-  if (digits.length <= 2) return `(${digits}`
-  const rest = digits.slice(2)
-  if (rest.length <= 4) return `(${digits.slice(0, 2)}) ${rest}`
-  const cut = rest.length - 4
-  return `(${digits.slice(0, 2)}) ${rest.slice(0, cut)}-${rest.slice(cut)}`
-}
 
 // Passo 2 da captura (agência + WhatsApp opcional) → cria a conta de verdade →
 // tela "conta pronta" que joga a pessoa dentro do app, no card recém-criado.
@@ -20,13 +11,17 @@ export default function Onboarding({ email, viagem, onPronto, onFalhou, onVoltar
   const [agencia, setAgencia] = useState('')
   const [whats, setWhats] = useState('')
   const [erro, setErro] = useState('')
+  const [erroWhats, setErroWhats] = useState('')
+  const whatsRef = useRef(null)
   const [enviando, setEnviando] = useState(false)
   const [conta, setConta] = useState(null)
 
   async function criar() {
     const nome = agencia.trim()
     if (nome.length < 2) { setErro('Digite o nome da sua agência'); return }
-    if (whats.replace(/\D/g, '').length < 10) { setErro('Informe o WhatsApp com DDD'); return }
+    const problemaWhats = whats.trim() ? erroTelefone(whats) : 'Informe o WhatsApp com DDD.'
+    setErroWhats(problemaWhats)
+    if (problemaWhats) { setErro(''); whatsRef.current?.focus(); return }
     setErro('')
     setEnviando(true)
     try {
@@ -37,6 +32,9 @@ export default function Onboarding({ email, viagem, onPronto, onFalhou, onVoltar
       if (e.status === 409) {
         setErro('Você já tem conta com esse e-mail — é só entrar.')
         setConta({ jaExiste: true })
+      } else if (e.status === 400 && /whatsapp/i.test(e.message || '')) {
+        setErroWhats(e.message)
+        whatsRef.current?.focus()
       } else {
         // API fora do ar (ex.: local sem backend): segue na demonstração
         setErro('')
@@ -119,13 +117,21 @@ export default function Onboarding({ email, viagem, onPronto, onFalhou, onVoltar
           WhatsApp <span className="font-normal text-[#7fa8ac]">— para receber a proposta pronta</span>
         </span>
         <input
+          ref={whatsRef}
           value={whats}
-          onChange={(e) => setWhats(maskPhoneBR(e.target.value))}
+          onChange={(e) => {
+            const v = maskTelefone(e.target.value)
+            setWhats(v)
+            if (erroWhats) setErroWhats(v.trim() ? erroTelefone(v) : '')
+          }}
+          onBlur={() => whats.trim() && setErroWhats(erroTelefone(whats))}
           onKeyDown={(e) => e.key === 'Enter' && criar()}
           placeholder="(11) 98765-4321"
-          inputMode="numeric"
-          className="w-full px-4 py-3 rounded-xl bg-white text-slate-900 text-[15px] outline-none border-[1.5px] border-transparent focus:border-brand-400"
+          inputMode="tel"
+          aria-invalid={erroWhats ? true : undefined}
+          className={`w-full px-4 py-3 rounded-xl bg-white text-slate-900 text-[15px] outline-none border-[1.5px] ${erroWhats ? 'border-red-400' : 'border-transparent focus:border-brand-400'}`}
         />
+        {erroWhats && <span role="alert" className="block text-red-300 text-[13px] mt-1.5">{erroWhats}</span>}
       </label>
 
       {erro && <p className="text-red-300 text-[13px] mb-3">{erro}</p>}
