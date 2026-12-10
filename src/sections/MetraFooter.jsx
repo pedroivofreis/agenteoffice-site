@@ -56,6 +56,20 @@ export default function MetraFooter() {
             </div>
           </div>
         </div>
+        <a href="https://pitsjc.org.br" target="_blank" rel="noopener"
+           className="mt-12 rounded-2xl bg-white text-ink p-5 md:px-7 flex flex-col md:flex-row md:items-center gap-5 md:gap-8 hover:shadow-[0_12px_40px_rgba(0,0,0,.25)] transition-shadow">
+          <span className="flex items-center gap-6 shrink-0">
+            <img src="/selos/nexus.png" alt="Nexus · Hub de Inovação do PIT São José dos Campos" width="263" height="120" loading="lazy" className="h-12 w-auto" />
+            <span className="w-px h-10 bg-black/10" aria-hidden="true" />
+            <img src="/selos/pit-sjc.png" alt="PIT · Parque de Inovação Tecnológica São José dos Campos" width="264" height="96" loading="lazy" className="h-11 w-auto" />
+          </span>
+          <span className="min-w-0">
+            <span className="block font-mono text-[10.5px] uppercase tracking-[0.18em] text-black/45">Acelerado pelo Nexus</span>
+            <span className="block font-bold text-[16px] leading-snug mt-1">
+              O AgenteOffice é acelerado pelo Nexus, o hub de inovação do Parque de Inovação Tecnológica São José dos Campos.
+            </span>
+          </span>
+        </a>
         <div className="mt-12 pt-6 border-t border-white/10 text-[12.5px] text-white/50 flex flex-col md:flex-row md:items-center justify-between gap-3">
           <span>© {new Date().getFullYear()} AgenteOffice — feito para agências de viagem.</span>
           <span className="md:text-right">
