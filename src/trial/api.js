@@ -87,13 +87,14 @@ export async function extrairArquivo({ tipo, conteudo, nomeArquivo }) {
 
 // "Comece agora, grátis": só a conta, sem viagem, com a senha que a pessoa escolheu.
 // A API cria no Grátis e devolve o token — a pessoa já entra no app.
-export async function criarContaGratis({ email, agencia, senha, whatsapp }) {
+export async function criarContaGratis({ email, agencia, senha, whatsapp, nome }) {
   const resp = await fetch(`${API_URL}/api/trial/start`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       email,
       agencia_nome: agencia,
+      nome: nome || null,
       senha,
       whatsapp: whatsapp || null,
       origem: 'site-cta',

@@ -9,7 +9,7 @@ const props = defineProps({
   shadow: { type: Boolean, default: true },
 })
 
-const FILES = { happy: 'feliz', thinking: 'pensando', yay: 'deu-certo' }
+const FILES = { happy: 'feliz', thinking: 'pensando', yay: 'deu-certo', back: 'costas' }
 const src = computed(() => `/maria3d/${FILES[props.expression] || 'feliz'}.webp`)
 </script>
 
