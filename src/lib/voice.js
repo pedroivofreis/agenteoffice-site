@@ -29,6 +29,15 @@ if (supported) {
   })
 }
 
+const SPOKEN = [
+  [/whats\s?app/gi, 'uótsap'],
+  [/agente\s?office/gi, 'Agente Ófice'],
+]
+
+export function spoken(text) {
+  return SPOKEN.reduce((t, [re, say]) => t.replace(re, say), text)
+}
+
 export function estimateMs(text) {
   return Math.max(1400, text.length * 62)
 }
@@ -37,7 +46,7 @@ export function speak(text) {
   if (!supported || !soundOn.value) return Promise.resolve()
   window.speechSynthesis.cancel()
   return new Promise((resolve) => {
-    const u = new SpeechSynthesisUtterance(text)
+    const u = new SpeechSynthesisUtterance(spoken(text))
     u.lang = 'pt-BR'
     if (chosen) u.voice = chosen
     u.rate = 1.04
