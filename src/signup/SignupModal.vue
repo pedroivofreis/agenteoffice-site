@@ -5,7 +5,7 @@ import FormField from '../components/FormField.vue'
 import Maria from '../components/Maria.vue'
 import { APP_URL as DEFAULT_APP_URL } from '../lib/data.js'
 import { maskPhoneBR } from '../lib/masks.js'
-import { chime, estimateMs, soundOn, speak, stopSpeaking, supported } from '../lib/voice.js'
+import { chime, estimateMs, nameClip, preloadClips, soundOn, speak, stopSpeaking, supported } from '../lib/voice.js'
 import { criarContaGratis, urlDoApp } from '../trial/api.js'
 
 const emit = defineEmits(['fechar'])
@@ -34,6 +34,7 @@ let run = 0
 let typer = 0
 let redirectTimer = 0
 let account = null
+let lineClip = null
 
 const firstName = computed(() => form.nome.trim().split(/\s+/)[0] || '')
 const stepIndex = computed(() => STEPS.indexOf(step.value))
@@ -45,26 +46,27 @@ function script(name) {
   const agencia = form.agencia.trim()
   const lines = {
     intro: [
-      { text: 'Olá! Eu sou a Mariá, a copilota do AgenteOffice. Boas-vindas a bordo!', wave: true },
-      { text: 'Este vai ser o minutinho mais importante da sua semana. E relaxa: é grátis para sempre, sem cartão de crédito. Se quiser aproveitar mais, a gente conversa depois, tá?' },
-      { text: 'Pra começar, qual é o seu nome?' },
+      { text: 'Olá! Eu sou a Mariá, a copilota do AgenteOffice. Boas-vindas a bordo!', wave: true, clip: ['intro-1'] },
+      { text: 'Este vai ser o minutinho mais importante da sua semana. E relaxa, é grátis para sempre, sem cartão de crédito.', clip: ['intro-2'] },
+      { text: 'Se quiser aproveitar mais, a gente conversa depois, tá?', clip: ['intro-2b'] },
+      { text: 'Pra começar, qual é o seu nome?', clip: ['intro-3'] },
     ],
     agencia: [
-      { text: `Muito prazer, ${nome}! A partir de hoje eu sou sua copilota oficial, combinado?`, pose: 'yay' },
-      { text: 'Agora me conta: qual é o nome da sua agência?' },
+      { text: `Muito prazer, ${nome}! A partir de hoje eu sou sua copilota oficial, combinado?`, pose: 'yay', clip: [nameClip(nome), 'agencia-1b'] },
+      { text: 'Agora me conta: qual é o nome da sua agência?', clip: ['agencia-2'] },
     ],
     senha: [
-      { text: `${agencia}! Vamos contar muitas histórias por lá.`, pose: 'yay' },
-      { text: 'Pra sua segurança, crie uma senha com pelo menos 6 caracteres.' },
-      { text: 'Pode digitar, prometo que não estou olhando.', pose: 'back' },
+      { text: `${agencia}? Que nome incrível! Vamos contar muitas histórias por lá.`, pose: 'yay', clip: ['senha-1'] },
+      { text: 'Pra sua segurança, crie uma senha com pelo menos 6 caracteres.', clip: ['senha-2'] },
+      { text: 'Pode digitar, prometo que não estou olhando.', pose: 'back', clip: ['senha-3'] },
     ],
     contato: [
-      { text: 'Pronto, já me virei.' },
-      { text: 'Agora que a amizade está selada, me passa seu WhatsApp e seu e-mail? Prometo que não passo pra ninguém.', wave: true },
+      { text: 'Pronto, já me virei.', clip: ['contato-1'] },
+      { text: 'Agora que a amizade está selada, me passa seu WhatsApp e seu e-mail? Prometo que não passo pra ninguém.', wave: true, clip: ['contato-2'] },
     ],
-    sending: [{ text: 'Só um instante, estou preparando a sua cabine…', pose: 'thinking' }],
-    done: [{ text: `Tudo pronto, ${nome}! Apertem os cintos: estou te levando para dentro do AgenteOffice.`, pose: 'yay' }],
-    exists: [{ text: 'Opa, esse e-mail já tem conta por aqui. Quer entrar com ele ou usar outro?', pose: 'thinking' }],
+    sending: [{ text: 'Só um instante, estou preparando a sua cabine…', pose: 'thinking', clip: ['sending'] }],
+    done: [{ text: `Tudo pronto, ${nome}! Apertem os cintos: estou te levando para dentro do AgenteOffice.`, pose: 'yay', clip: ['done'] }],
+    exists: [{ text: 'Opa, esse e-mail já tem conta por aqui. Quer entrar com ele ou usar outro?', pose: 'thinking', clip: ['exists'] }],
   }
   return lines[name]
 }
@@ -102,7 +104,8 @@ async function play(name, extra = null) {
     if (l.pose === 'back') hiding.value = true
     waving.value = !!l.wave
     talking.value = true
-    const voice = soundOn.value && supported ? speak(l.text) : delay(estimateMs(l.text))
+    lineClip = l.clip || null
+    const voice = soundOn.value && supported ? speak(l.text, lineClip) : delay(estimateMs(l.text))
     await Promise.all([typeLine(l.text), voice])
     if (id !== run) return
     talking.value = false
@@ -122,6 +125,7 @@ async function focusField() {
 }
 
 function goTo(name) {
+  if (name === 'agencia') preloadClips([nameClip(firstName.value), 'senha-1', 'senha-2', 'senha-3', 'contato-1', 'contato-2', 'sending', 'done', 'exists'])
   error.value = ''
   hiding.value = false
   step.value = name
@@ -205,10 +209,11 @@ function useAnotherEmail() {
 
 function toggleSound() {
   soundOn.value = !soundOn.value
-  if (soundOn.value && talking.value) speak(line.value)
+  if (soundOn.value && talking.value) speak(line.value, lineClip)
 }
 
 onMounted(async () => {
+  preloadClips(['intro-1', 'intro-2', 'intro-2b', 'intro-3', 'muito-prazer', 'agencia-1b', 'agencia-2'])
   chime()
   await delay(reducedMotion ? 0 : 1500)
   stage.value = 'landed'

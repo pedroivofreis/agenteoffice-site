@@ -1,10 +1,15 @@
 import { ref, watch } from 'vue'
+import { NAME_CLIPS } from './voiceNames.js'
 
 const KEY = 'ao-maria-som'
+const CLIP_BASE = '/voz/'
 const PREFERRED = /luciana|francisca|thalita|vit[oó]ria|fernanda|maria|google portugu[eê]s do brasil|female|feminina/i
 const MALE = /daniel|felipe|ricardo|reed|eddy|rocko|grandpa|antonio|ant[oô]nio/i
 
-export const supported = typeof window !== 'undefined' && 'speechSynthesis' in window
+const speechSupported = typeof window !== 'undefined' && 'speechSynthesis' in window
+const audioSupported = typeof window !== 'undefined' && !!(window.AudioContext || window.webkitAudioContext)
+
+export const supported = speechSupported || audioSupported
 export const soundOn = ref(typeof localStorage === 'undefined' ? true : localStorage.getItem(KEY) !== 'off')
 
 watch(soundOn, (on) => {
@@ -14,15 +19,19 @@ watch(soundOn, (on) => {
 
 let chosen = null
 let audio = null
+let source = null
+let finishClip = null
+let generation = 0
+const buffers = new Map()
 
 function pickVoice() {
-  if (!supported) return null
+  if (!speechSupported) return null
   const voices = window.speechSynthesis.getVoices().filter((v) => /^pt(-|_)?BR/i.test(v.lang))
   const female = voices.filter((v) => !MALE.test(v.name))
   return female.find((v) => PREFERRED.test(v.name)) || female[0] || voices[0] || null
 }
 
-if (supported) {
+if (speechSupported) {
   chosen = pickVoice()
   window.speechSynthesis.addEventListener?.('voiceschanged', () => {
     chosen = pickVoice()
@@ -43,8 +52,85 @@ export function estimateMs(text) {
   return Math.max(1400, text.length * 62)
 }
 
-export function speak(text) {
-  if (!supported || !soundOn.value) return Promise.resolve()
+function slug(name) {
+  return name
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z]/g, '')
+}
+
+export function nameClip(name) {
+  const key = slug(name || '')
+  return NAME_CLIPS.has(key) ? `nomes/${key}` : 'muito-prazer'
+}
+
+function context() {
+  if (!audioSupported) return null
+  const Ctx = window.AudioContext || window.webkitAudioContext
+  if (!audio) audio = new Ctx()
+  if (audio.state === 'suspended') audio.resume()
+  return audio
+}
+
+export function unlockAudio() {
+  const ctx = context()
+  if (!ctx) return
+  const silent = ctx.createBuffer(1, 1, 22050)
+  const node = ctx.createBufferSource()
+  node.buffer = silent
+  node.connect(ctx.destination)
+  node.start(0)
+}
+
+function loadClip(id) {
+  if (!buffers.has(id)) {
+    const ctx = context()
+    const pending = fetch(`${CLIP_BASE}${id}.mp3`)
+      .then((r) => {
+        if (!r.ok) throw new Error(`clip ${id}`)
+        return r.arrayBuffer()
+      })
+      .then((data) => ctx.decodeAudioData(data))
+    pending.catch(() => buffers.delete(id))
+    buffers.set(id, pending)
+  }
+  return buffers.get(id)
+}
+
+export function preloadClips(ids) {
+  if (!audioSupported) return
+  ids.forEach((id) => loadClip(id).catch(() => {}))
+}
+
+function playBuffer(buffer) {
+  const ctx = context()
+  return new Promise((resolve) => {
+    const node = ctx.createBufferSource()
+    node.buffer = buffer
+    node.connect(ctx.destination)
+    finishClip = () => {
+      finishClip = null
+      source = null
+      resolve()
+    }
+    node.onended = () => finishClip?.()
+    source = node
+    node.start(0)
+  })
+}
+
+async function playClips(ids) {
+  const id = generation
+  const loaded = await Promise.all(ids.map(loadClip))
+  for (const buffer of loaded) {
+    if (id !== generation || !soundOn.value) return
+    await playBuffer(buffer)
+  }
+}
+
+function speakSynth(text) {
+  if (!speechSupported) return Promise.resolve()
   window.speechSynthesis.cancel()
   return new Promise((resolve) => {
     const u = new SpeechSynthesisUtterance(spoken(text))
@@ -63,16 +149,24 @@ export function speak(text) {
   })
 }
 
-export function stopSpeaking() {
-  if (supported) window.speechSynthesis.cancel()
+export function speak(text, clips = null) {
+  if (!soundOn.value) return Promise.resolve()
+  stopSpeaking()
+  if (clips?.length && audioSupported) return playClips(clips).catch(() => speakSynth(text))
+  return speakSynth(text)
 }
 
-function context() {
-  const Ctx = window.AudioContext || window.webkitAudioContext
-  if (!Ctx) return null
-  if (!audio) audio = new Ctx()
-  if (audio.state === 'suspended') audio.resume()
-  return audio
+export function stopSpeaking() {
+  generation += 1
+  if (speechSupported) window.speechSynthesis.cancel()
+  if (source) {
+    try {
+      source.stop()
+    } catch {
+      source = null
+    }
+  }
+  finishClip?.()
 }
 
 function bell(ctx, freq, start, length) {

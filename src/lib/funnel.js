@@ -1,10 +1,12 @@
 import { ref } from 'vue'
+import { unlockAudio } from './voice.js'
 
 export const signupOpen = ref(false)
 export const checkout = ref(null)
 export const trial = ref(null)
 
 export function openSignup() {
+  unlockAudio()
   signupOpen.value = true
 }
 
