@@ -32,7 +32,7 @@ if (supported) {
 const SPOKEN = [
   [/whats\s?app/gi, 'uótsap'],
   [/agente\s?office/gi, 'Agente Ófice'],
-  [/copilota/gi, 'co-pilota'],
+  [/copilota/gi, 'copilôta'],
 ]
 
 export function spoken(text) {
