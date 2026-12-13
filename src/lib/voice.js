@@ -19,9 +19,8 @@ watch(soundOn, (on) => {
 
 let chosen = null
 let audio = null
-let source = null
-let finishClip = null
 let generation = 0
+const playing = new Set()
 const buffers = new Map()
 
 function pickVoice() {
@@ -109,13 +108,15 @@ function playBuffer(buffer) {
     const node = ctx.createBufferSource()
     node.buffer = buffer
     node.connect(ctx.destination)
-    finishClip = () => {
-      finishClip = null
-      source = null
-      resolve()
+    const clip = {
+      node,
+      finish() {
+        playing.delete(clip)
+        resolve()
+      },
     }
-    node.onended = () => finishClip?.()
-    source = node
+    node.onended = clip.finish
+    playing.add(clip)
     node.start(0)
   })
 }
@@ -152,21 +153,22 @@ function speakSynth(text) {
 export function speak(text, clips = null) {
   if (!soundOn.value) return Promise.resolve()
   stopSpeaking()
-  if (clips?.length && audioSupported) return playClips(clips).catch(() => speakSynth(text))
+  const id = generation
+  if (clips?.length && audioSupported) return playClips(clips).catch(() => (id === generation ? speakSynth(text) : undefined))
   return speakSynth(text)
 }
 
 export function stopSpeaking() {
   generation += 1
   if (speechSupported) window.speechSynthesis.cancel()
-  if (source) {
+  for (const clip of [...playing]) {
     try {
-      source.stop()
+      clip.node.stop()
     } catch {
-      source = null
+      clip.node.disconnect()
     }
+    clip.finish()
   }
-  finishClip?.()
 }
 
 function bell(ctx, freq, start, length) {
