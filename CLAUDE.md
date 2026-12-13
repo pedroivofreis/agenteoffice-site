@@ -24,13 +24,15 @@ src/
                         Assistants, Ai, Finance, Proposal, Plans, Contact, Footer…)
   components/           Maria (a mascote 3D), HeroScene (avião), TripBox (campo do funil),
                         BrowserFrame, PhoneFrame, ModalShell, FormField, PeriodToggle
-  signup/SignupModal.vue    "Começar grátis": cadastro curto → POST /api/trial/start → app logado
+  signup/SignupModal.vue    "Começar grátis": a Mariá conduz o cadastro conversando (nome, agência,
+                        senha, contato) → POST /api/trial/start → app logado
   checkout/             CheckoutModal.vue + api.js → POST /api/billing/checkout: abre a fatura
                         do Asaas numa aba nova e entra no app já logado
   trial/                o funil completo (ver abaixo)
 public/
   termos/, privacidade/, exclusao-de-dados/   páginas legais estáticas (exigidas pela Meta)
   maria3d/, telas/, rumbios/, agencias/, selos/   imagens do site
+  voz/                  falas da Mariá (voz da Clau, autorizada); voz/nomes/ = "Muito prazer, {nome}!"
 ```
 
 ### O funil (`src/trial/`)
@@ -96,6 +98,10 @@ fontes: Plus Jakarta Sans (--display) · Inter (--body)
 6. A fatura do checkout abre numa aba criada **antes** do `await`; abrir depois faz o
    navegador bloquear como popup.
 7. Os overlays travam a rolagem da página. Ao criar um novo, devolva a rolagem ao fechar.
+8. **Voz da Mariá são MP3 pré-gerados** (`public/voz`, Qwen3-TTS clonando a Clau, gerados fora
+   do repo em `~/Projects/maria-voz`). Mudou o texto de uma fala em `SignupModal.vue`? Gere o MP3
+   de novo, senão legenda e voz divergem. Sem o MP3, `voice.js` cai na voz do navegador.
+   O áudio é destravado no clique de "Começar grátis" (`unlockAudio`), exigência do iOS.
 
 ---
 
