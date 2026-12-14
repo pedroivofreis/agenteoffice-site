@@ -87,15 +87,14 @@ export async function extrairArquivo({ tipo, conteudo, nomeArquivo }) {
 
 // "Comece agora, grátis": só a conta, sem viagem, com a senha que a pessoa escolheu.
 // A API cria no Grátis e devolve o token — a pessoa já entra no app.
-export async function criarContaGratis({ email, agencia, senha, whatsapp, nome }) {
+export async function criarContaGratis({ email, agencia, senha, whatsapp, nome, googleCredential }) {
   const resp = await fetch(`${API_URL}/api/trial/start`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      email,
+      ...(googleCredential ? { google_credential: googleCredential } : { email, senha }),
       agencia_nome: agencia,
       nome: nome || null,
-      senha,
       whatsapp: whatsapp || null,
       origem: 'site-cta',
     }),
@@ -108,6 +107,16 @@ export async function criarContaGratis({ email, agencia, senha, whatsapp, nome }
     throw err
   }
   return data
+}
+
+export async function googleClientId() {
+  try {
+    const resp = await fetch(`${API_URL}/api/usuarios/login/google/config`)
+    const data = resp.ok ? await resp.json() : null
+    return data?.habilitado && typeof data.client_id === 'string' ? data.client_id : null
+  } catch {
+    return null
+  }
 }
 
 // URL de auto-login do app: cai no pipeline com a proposta aberta por cima.

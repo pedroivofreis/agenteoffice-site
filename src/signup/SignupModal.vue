@@ -6,7 +6,9 @@ import Maria from '../components/Maria.vue'
 import { APP_URL as DEFAULT_APP_URL } from '../lib/data.js'
 import { maskPhoneBR } from '../lib/masks.js'
 import { chime, estimateMs, nameClip, preloadClips, soundOn, speak, stopSpeaking, supported } from '../lib/voice.js'
-import { criarContaGratis, urlDoApp } from '../trial/api.js'
+import { criarContaGratis, googleClientId, urlDoApp } from '../trial/api.js'
+import GoogleButton from './GoogleButton.vue'
+import { googleProfile } from './google.js'
 
 const emit = defineEmits(['fechar'])
 
@@ -14,6 +16,7 @@ const APP_URL = import.meta.env.VITE_APP_URL || DEFAULT_APP_URL
 const LOGIN_URL = `${APP_URL}/app/login`
 const DESTINATION_IN_APP = '/app/pipeline?novo=completo'
 const STEPS = ['nome', 'agencia', 'senha', 'contato']
+const GOOGLE_STEPS = ['nome', 'agencia', 'contato']
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 const form = reactive({ nome: '', agencia: '', senha: '', whatsapp: '', email: '' })
@@ -28,6 +31,9 @@ const error = ref('')
 const showPassword = ref(false)
 const hiding = ref(false)
 const fields = ref(null)
+const googleId = ref(null)
+const googleOff = ref(false)
+const googleAccount = ref(null)
 const reducedMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 let run = 0
@@ -37,8 +43,9 @@ let account = null
 let lineClip = null
 
 const firstName = computed(() => form.nome.trim().split(/\s+/)[0] || '')
-const stepIndex = computed(() => STEPS.indexOf(step.value))
-const asking = computed(() => STEPS.includes(step.value))
+const steps = computed(() => (googleAccount.value ? GOOGLE_STEPS : STEPS))
+const stepIndex = computed(() => steps.value.indexOf(step.value))
+const asking = computed(() => steps.value.includes(step.value))
 const shownPose = computed(() => (step.value === 'senha' && hiding.value ? 'back' : pose.value))
 
 function script(name) {
@@ -60,10 +67,15 @@ function script(name) {
       { text: 'Pra sua segurança, crie uma senha com pelo menos 6 caracteres.', clip: ['senha-2'] },
       { text: 'Pode digitar, prometo que não estou olhando.', pose: 'back', clip: ['senha-3'] },
     ],
-    contato: [
-      { text: 'Pronto, já me virei.', clip: ['contato-1'] },
-      { text: 'Agora que a amizade está selada, me passa seu WhatsApp e seu e-mail? Prometo que não passo pra ninguém.', wave: true, clip: ['contato-2'] },
-    ],
+    contato: googleAccount.value
+      ? [
+          { text: `${agencia}? Que nome incrível! Vamos contar muitas histórias por lá.`, pose: 'yay', clip: ['senha-1'] },
+          { text: 'Agora que a amizade está selada, me passa seu WhatsApp? Prometo que não passo pra ninguém.', wave: true },
+        ]
+      : [
+          { text: 'Pronto, já me virei.', clip: ['contato-1'] },
+          { text: 'Agora que a amizade está selada, me passa seu WhatsApp e seu e-mail? Prometo que não passo pra ninguém.', wave: true, clip: ['contato-2'] },
+        ],
     sending: [{ text: 'Só um instante, estou preparando a sua cabine…', pose: 'thinking', clip: ['sending'] }],
     done: [{ text: `Tudo pronto, ${nome}! Apertem os cintos: estou te levando para dentro do AgenteOffice.`, pose: 'yay', clip: ['done'] }],
     exists: [{ text: 'Opa, esse e-mail já tem conta por aqui. Quer entrar com ele ou usar outro?', pose: 'thinking', clip: ['exists'] }],
@@ -97,7 +109,7 @@ function typeLine(text) {
 async function play(name, extra = null) {
   const id = ++run
   stopSpeaking()
-  const lines = extra ? [extra] : script(name)
+  const lines = extra ? [extra] : script(name) || []
   for (const l of lines) {
     if (id !== run) return
     pose.value = l.pose || 'happy'
@@ -139,7 +151,7 @@ function validate() {
   if (step.value === 'senha' && form.senha.length < 6) return 'A senha precisa ter pelo menos 6 caracteres.'
   if (step.value === 'contato') {
     if (form.whatsapp.replace(/\D/g, '').length < 10) return 'Informe o WhatsApp com DDD.'
-    if (!EMAIL_RE.test(form.email.trim())) return 'Confira o e-mail: é com ele que você entra.'
+    if (!googleAccount.value && !EMAIL_RE.test(form.email.trim())) return 'Confira o e-mail: é com ele que você entra.'
   }
   return ''
 }
@@ -148,8 +160,8 @@ function next() {
   error.value = validate()
   if (error.value) return
   const i = stepIndex.value
-  if (i < STEPS.length - 1) {
-    goTo(STEPS[i + 1])
+  if (i < steps.value.length - 1) {
+    goTo(steps.value[i + 1])
     return
   }
   submit()
@@ -157,7 +169,25 @@ function next() {
 
 function back() {
   const i = stepIndex.value
-  if (i > 0) goTo(STEPS[i - 1])
+  if (i > 0) goTo(steps.value[i - 1])
+}
+
+function onGoogleCredential(credential) {
+  const profile = googleProfile(credential)
+  googleAccount.value = { credential, name: profile.name, email: profile.email }
+  form.email = profile.email
+  form.senha = ''
+  if (profile.name) form.nome = profile.name
+  if (form.nome.trim().length < 2) {
+    focusField()
+    return
+  }
+  goTo('agencia')
+}
+
+function leaveGoogle() {
+  googleAccount.value = null
+  form.email = ''
 }
 
 function onWhatsapp(e) {
@@ -169,13 +199,15 @@ function onWhatsapp(e) {
 async function submit() {
   step.value = 'sending'
   play('sending')
+  const google = googleAccount.value
   try {
     account = await criarContaGratis({
       email: form.email.trim(),
       agencia: form.agencia.trim(),
       senha: form.senha,
       whatsapp: form.whatsapp.trim(),
-      nome: form.nome.trim(),
+      nome: google && form.nome.trim() === google.name ? null : form.nome.trim(),
+      googleCredential: google?.credential,
     })
   } catch (err) {
     if (err.status === 409) {
@@ -183,7 +215,9 @@ async function submit() {
       play('exists')
       return
     }
-    step.value = 'contato'
+    const googleSpent = google && (err.status !== 400 || /Google/.test(err.message))
+    if (googleSpent) leaveGoogle()
+    step.value = googleSpent ? 'nome' : 'contato'
     error.value = err.message
     play(null, { text: 'Não consegui criar sua conta agora. Confere os dados e tenta de novo?', pose: 'thinking' })
     focusField()
@@ -203,6 +237,11 @@ function enterApp() {
 }
 
 function useAnotherEmail() {
+  if (googleAccount.value) {
+    leaveGoogle()
+    goTo('senha')
+    return
+  }
   form.email = ''
   goTo('contato')
 }
@@ -214,6 +253,9 @@ function toggleSound() {
 
 onMounted(async () => {
   preloadClips(['intro-1', 'intro-2', 'intro-2b', 'intro-3', 'muito-prazer', 'agencia-1b', 'agencia-2'])
+  googleClientId().then((id) => {
+    googleId.value = id
+  })
   chime()
   await delay(reducedMotion ? 0 : 1500)
   stage.value = 'landed'
@@ -271,9 +313,9 @@ onBeforeUnmount(() => {
       </div>
 
       <form v-if="asking" class="ask" novalidate @submit.prevent="next">
-        <div class="progress" :aria-label="`Passo ${stepIndex + 1} de 4`">
-          <span v-for="(s, i) in STEPS" :key="s" :class="{ on: i <= stepIndex }" />
-          <small>Passo {{ stepIndex + 1 }} de 4</small>
+        <div class="progress" :aria-label="`Passo ${stepIndex + 1} de ${steps.length}`">
+          <span v-for="(s, i) in steps" :key="s" :class="{ on: i <= stepIndex }" />
+          <small>Passo {{ stepIndex + 1 }} de {{ steps.length }}</small>
         </div>
 
         <div ref="fields" class="fields">
@@ -293,7 +335,10 @@ onBeforeUnmount(() => {
             <FormField label="WhatsApp">
               <input :value="form.whatsapp" inputmode="numeric" autocomplete="tel" placeholder="(11) 98765-4321" @input="onWhatsapp" />
             </FormField>
-            <FormField label="E-mail" hint="É com ele e a senha que você entra no AgenteOffice.">
+            <FormField v-if="googleAccount" label="E-mail" hint="Você entra no AgenteOffice com esta conta Google.">
+              <input :value="googleAccount.email" type="email" readonly />
+            </FormField>
+            <FormField v-else label="E-mail" hint="É com ele e a senha que você entra no AgenteOffice.">
               <input v-model="form.email" type="email" autocomplete="email" placeholder="voce@suaagencia.com.br" />
             </FormField>
           </template>
@@ -310,6 +355,17 @@ onBeforeUnmount(() => {
             </svg>
           </button>
         </div>
+
+        <GoogleButton
+          v-if="step === 'nome' && googleId && !googleOff && !googleAccount"
+          :client-id="googleId"
+          @credential="onGoogleCredential"
+          @unavailable="googleOff = true"
+        />
+        <p v-else-if="step === 'nome' && googleAccount" class="google-on">
+          Conta Google: <strong>{{ googleAccount.email }}</strong>
+          <button type="button" class="link" @click="leaveGoogle">Usar e-mail e senha</button>
+        </p>
       </form>
 
       <div v-else-if="step === 'sending'" class="status">
@@ -325,6 +381,7 @@ onBeforeUnmount(() => {
 
       <div v-else-if="step === 'exists'" class="status exists" data-testid="ja-tem-conta">
         <a :href="LOGIN_URL" class="btn btn-primary go">Entrar com {{ form.email.trim() }}</a>
+        <small v-if="googleAccount" class="google-hint">Na tela de login, entre com o Google ou com a sua senha.</small>
         <button type="button" class="link" @click="useAnotherEmail">Usar outro e-mail</button>
       </div>
 
@@ -602,6 +659,28 @@ onBeforeUnmount(() => {
   outline: none;
   border-color: var(--green);
   box-shadow: 0 0 0 3px rgba(79, 163, 165, 0.18);
+}
+
+.fields input[readonly] {
+  background: var(--bg-tint);
+  color: var(--ink-soft);
+}
+
+.google-on {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.google-hint {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
 }
 
 .password {
