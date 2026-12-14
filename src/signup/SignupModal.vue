@@ -70,7 +70,7 @@ function script(name) {
     contato: googleAccount.value
       ? [
           { text: `${agencia}? Que nome incrível! Vamos contar muitas histórias por lá.`, pose: 'yay', clip: ['senha-1'] },
-          { text: 'Agora que a amizade está selada, me passa seu WhatsApp? Prometo que não passo pra ninguém.', wave: true },
+          { text: 'Agora que a amizade está selada, me passa seu WhatsApp? Prometo que não passo pra ninguém.', wave: true, clip: ['contato-2-google'] },
         ]
       : [
           { text: 'Pronto, já me virei.', clip: ['contato-1'] },
@@ -137,7 +137,10 @@ async function focusField() {
 }
 
 function goTo(name) {
-  if (name === 'agencia') preloadClips([nameClip(firstName.value), 'senha-1', 'senha-2', 'senha-3', 'contato-1', 'contato-2', 'sending', 'done', 'exists'])
+  if (name === 'agencia') {
+    const next = googleAccount.value ? ['senha-1', 'contato-2-google'] : ['senha-1', 'senha-2', 'senha-3', 'contato-1', 'contato-2']
+    preloadClips([nameClip(firstName.value), ...next, 'sending', 'done', 'exists'])
+  }
   error.value = ''
   hiding.value = false
   step.value = name
