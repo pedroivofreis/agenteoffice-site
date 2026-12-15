@@ -621,55 +621,44 @@ h4 {
 .prose iframe {
   display: block;
   width: 100%;
+  max-width: 100%;
   border: 0;
   border-radius: 10px;
   background: var(--bg-tint);
 }
 
-.prose figure[data-embed] iframe,
-.prose figure[data-embed='youtube'] iframe,
-.prose figure[data-embed='vimeo'] iframe,
-.prose figure[data-embed='loom'] iframe,
-.prose figure[data-embed='canva'] iframe,
-.prose figure[data-embed='giphy'] iframe {
+.prose figure[data-embed] {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.prose figure[data-embed] iframe:not([height]) {
   aspect-ratio: 16 / 9;
   height: auto;
 }
 
-.prose figure[data-embed='instagram'] iframe {
-  max-width: 540px;
-  margin: 0 auto;
+.prose figure[data-embed='instagram'] iframe:not([height]) {
   aspect-ratio: auto;
   height: 720px;
 }
 
-.prose figure[data-embed='tiktok'] iframe {
-  max-width: 340px;
-  margin: 0 auto;
+.prose figure[data-embed='tiktok'] iframe:not([height]) {
   aspect-ratio: auto;
   height: 740px;
 }
 
-.prose figure[data-embed='twitter'] iframe {
-  max-width: 560px;
-  margin: 0 auto;
+.prose figure[data-embed='twitter'] iframe:not([height]) {
   aspect-ratio: auto;
   height: 600px;
 }
 
-.prose figure[data-embed='spotify'] iframe {
+.prose figure[data-embed='spotify'] iframe:not([height]) {
   aspect-ratio: auto;
   height: 232px;
 }
 
-.prose figure[data-embed='maps'] iframe {
+.prose figure[data-embed='maps'] iframe:not([height]) {
   aspect-ratio: 4 / 3;
-  height: auto;
-}
-
-.prose figure[data-embed='other'] iframe {
-  aspect-ratio: auto;
-  min-height: 480px;
 }
 
 .prose [data-callout] {
