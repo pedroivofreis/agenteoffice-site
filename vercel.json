@@ -1,0 +1,17 @@
+{
+  "redirects": [
+    { "source": "/blog/", "destination": "/blog", "permanent": true },
+    { "source": "/blog/pagina/1", "destination": "/blog", "permanent": true },
+    { "source": "/blog/tag/:tag/pagina/1", "destination": "/blog/tag/:tag", "permanent": true }
+  ],
+  "rewrites": [
+    { "source": "/sitemap.xml", "destination": "/api/blog?view=sitemap" },
+    { "source": "/blog", "destination": "/api/blog?view=index" },
+    { "source": "/blog/feed.xml", "destination": "/api/blog?view=rss" },
+    { "source": "/blog/pagina/:page", "destination": "/api/blog?view=index&page=:page" },
+    { "source": "/blog/tag/:tag", "destination": "/api/blog?view=tag&tag=:tag" },
+    { "source": "/blog/tag/:tag/pagina/:page", "destination": "/api/blog?view=tag&tag=:tag&page=:page" },
+    { "source": "/blog/media/:id/:name", "destination": "https://web-production-32a87.up.railway.app/api/blog/media/:id/:name" },
+    { "source": "/blog/:slug", "destination": "/api/blog?view=post&slug=:slug" }
+  ]
+}

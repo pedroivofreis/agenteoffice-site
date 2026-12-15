@@ -13,6 +13,7 @@ import { openSignup } from '../lib/funnel.js'
         <a href="#financeiro">Financeiro</a>
         <a href="#proposta">Proposta</a>
         <a href="#planos">Planos</a>
+        <a href="/blog">Blog</a>
       </nav>
       <div class="actions">
         <a :href="APP_URL" class="enter">Entrar</a>
