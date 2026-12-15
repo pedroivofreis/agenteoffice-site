@@ -18,7 +18,16 @@ import SiteFooter from './sections/SiteFooter.vue'
 import SignupModal from './signup/SignupModal.vue'
 import CheckoutModal from './checkout/CheckoutModal.vue'
 import TrialFlow from './trial/TrialFlow.vue'
-import { checkout, closeAll, signupOpen, trial } from './lib/funnel.js'
+import { onMounted } from 'vue'
+import { checkout, closeAll, openSignup, signupOpen, trial } from './lib/funnel.js'
+
+onMounted(() => {
+  const url = new URL(window.location.href)
+  if (!url.searchParams.has('comecar')) return
+  url.searchParams.delete('comecar')
+  window.history.replaceState(null, '', url.pathname + url.search + url.hash)
+  openSignup()
+})
 
 const trialKey = (inicio) => (typeof inicio.valor === 'string' ? inicio.valor : `${inicio.valor.name}-${inicio.valor.lastModified}`)
 </script>
