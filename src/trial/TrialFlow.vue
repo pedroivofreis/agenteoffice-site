@@ -9,6 +9,7 @@ import Onboarding from './Onboarding.vue'
 import { analisar, gerarViagem, montarDeExtracao, CREDITOS_INICIAIS, CUSTO_VIAGEM } from './mock.js'
 import { extrairArquivo, urlDoApp } from './api.js'
 import { extrairTextoPdf } from './pdf.js'
+import { trackMeta } from '../lib/metaPixel.js'
 
 const STORAGE = 'ao_trial'
 const STORAGE_CONTA = 'ao_trial_conta'
@@ -85,6 +86,7 @@ async function processarArquivo(l) {
 function iniciar() {
   if (iniciado) return
   iniciado = true
+  trackMeta('ViewContent', { content_name: 'monte-a-viagem' })
   let l = lead.value
   try {
     const salvo = JSON.parse(localStorage.getItem(STORAGE) || 'null')
@@ -117,6 +119,7 @@ function onChatCompleto(fraseFinal) {
 }
 
 function onUnlockEmail(email) {
+  trackMeta('Lead', { content_name: 'monte-a-viagem' })
   const novo = { ...lead.value, email }
   lead.value = novo
   const c = CREDITOS_INICIAIS - custoPendente
@@ -127,6 +130,7 @@ function onUnlockEmail(email) {
 }
 
 function onContaCriada({ agencia, whats, conta: contaNova }) {
+  trackMeta('CompleteRegistration', { content_name: 'monte-a-viagem' })
   const novo = { ...lead.value, agencia, whats }
   lead.value = novo
   creditos.value = contaNova.creditos
