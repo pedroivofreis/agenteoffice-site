@@ -9,6 +9,7 @@ import { emailError, focusFirstInvalid, phoneError } from '../lib/validation.js'
 import { chime, estimateMs, nameClip, preloadClips, soundOn, speak, stopSpeaking, supported } from '../lib/voice.js'
 import { criarContaGratis, googleClientId, urlDoApp } from '../trial/api.js'
 import GoogleButton from './GoogleButton.vue'
+import { trackMeta } from '../lib/metaPixel.js'
 import { googleProfile } from './google.js'
 
 const emit = defineEmits(['fechar'])
@@ -247,6 +248,7 @@ async function submit() {
     return
   }
   step.value = 'done'
+  trackMeta('CompleteRegistration', { content_name: google ? 'cadastro-google' : 'cadastro' })
   chime()
   const started = Date.now()
   await play('done')

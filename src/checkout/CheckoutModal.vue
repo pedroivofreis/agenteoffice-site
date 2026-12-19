@@ -8,6 +8,7 @@ import { precoDoPlano } from '../lib/precos.js'
 import { maskCpfCnpj, maskPhoneBR, usernameFromEmail } from '../lib/masks.js'
 import { assinarPlano, urlEntrarNoApp } from './api.js'
 import { cpfCnpjError, emailError, focusFirstInvalid, phoneError } from '../lib/validation.js'
+import { trackMeta } from '../lib/metaPixel.js'
 
 const props = defineProps({
   slug: { type: String, required: true },
@@ -103,6 +104,7 @@ async function submit() {
       admin_senha: form.admin_senha,
       ...(coupon && { coupon }),
     })
+    trackMeta('InitiateCheckout', { content_name: plan.value.slug, currency: 'BRL', value: price.value?.cobrado })
     const invoice = r.invoice_url || r.checkout_url || ''
     const app = r.access_token ? urlEntrarNoApp(r) : ''
     if (invoice && tab && !tab.closed) tab.location.href = invoice
