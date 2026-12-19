@@ -21,7 +21,7 @@ mais do que listar dez "pontos de atenção" no chute.
 - Se vazio: `git fetch -q origin` e `git diff origin/main...HEAD` (+ `--stat`).
 - Liste os arquivos tocados e o tamanho. Identifique a stack pelo repo:
   **api-agenteoffice** = FastAPI + asyncpg · **app-agenteoffice** = Vue 3 + Pinia ·
-  **agenteoffice-site** = React 18 + Vite.
+  **agenteoffice-site** = Vue 3 + Vite.
 
 ## 2. Carregue as convenções ANTES de julgar
 

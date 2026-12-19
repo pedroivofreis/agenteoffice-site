@@ -34,7 +34,7 @@ export const PLANS = [
     features: [
       'Até 3 viagens novas por mês',
       'Proposta online com a sua marca (com o selo "feito com AgenteOffice")',
-      'Mar.ia monta a viagem a partir do texto ou do PDF da operadora (3 por mês)',
+      'Mariá monta a viagem a partir do texto ou do PDF da operadora (3 por mês)',
       'CRM com funil de vendas e cadastro de clientes (pessoa física e empresa)',
     ],
     cta: 'Comece agora, grátis',
@@ -62,7 +62,7 @@ export const PLANS = [
       'Tudo do Embarque, com usuários ilimitados',
       'Grupos e excursões: link por passageiro, check-in por QR Code, pontos de embarque e mapa de assentos',
       'Contratos com aceite online',
-      'Mar.ia completa: roteiros com IA, áudio transcrito e lembretes de follow-up',
+      'Mariá completa: roteiros com IA, áudio transcrito e lembretes de follow-up',
       'Suporte prioritário e onboarding',
     ],
     cta: 'Assinar Escala',
@@ -118,7 +118,7 @@ export const COMPARATIVO = [
     ],
   },
   {
-    grupo: 'Mar.ia, a secretária virtual',
+    grupo: 'Mariá, a copilota da agência',
     itens: [
       ['Monta a viagem a partir da cotação', ['3 por mês', '30 por mês', 'Sem limite']],
       ['Roteiros completos com IA, áudio transcrito', [false, false, true]],

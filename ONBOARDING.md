@@ -21,22 +21,17 @@ npm run dev        # http://localhost:5173
 ```
 VITE_API_URL=http://127.0.0.1:8010     # API local
 VITE_APP_URL=http://localhost:5174     # app local
-VITE_GEMINI_API_KEY=…                  # só para desenvolver a Mar.ia
+VITE_OPENAI_API_KEY=…                  # só para desenvolver a Mariá, nunca em produção
 ```
 
-⚠️ **Toda `VITE_*` vai no bundle e é pública.** A chave do Gemini no front é aceitável para
+⚠️ **Toda `VITE_*` vai no bundle e é pública.** A chave de IA no front é aceitável para
 desenvolver; **antes de ir a público**, a chamada precisa passar por rota no backend.
-
-## ⚠️ `src/app.jsx` é código morto
-
-O `main.jsx` importa `Landing.jsx`. O `app.jsx` (~186 kB) é o site antigo inteiro — não roda
-e tem preços velhos. Não edite, não tire conclusão dele.
 
 ## Os três repositórios
 
 | Repo | O quê | Deploy |
 |---|---|---|
-| **agenteoffice-site** | este site + trial (React) | Vercel, `main` |
+| **agenteoffice-site** | este site + funil (Vue 3) | Vercel, `main` |
 | **api-agenteoffice** | a API (FastAPI) | Railway, `main` |
 | **app-agenteoffice** | o sistema da agência (Vue 3) | Vercel, `main` |
 
@@ -57,15 +52,15 @@ git push -u origin fix/algo-curto
 gh pr create --base main
 ```
 
-Para testar o funil: frase completa (pula o chat), frase incompleta (a Mar.ia entra), PDF e
-print. Sem API local, ele cai no workspace mockado — isso é proposital.
+Para testar o funil: frase completa (pula o chat), frase incompleta (a Mariá entra), PDF e
+print. Teste no celular (390 px) e no desktop. Sem API, a criação da conta leva para o app —
+isso é proposital.
 
 ## As três coisas que mais quebram aqui
 
 1. **Segredo em `VITE_*`.** Vai no bundle. Sempre.
-2. **`React.StrictMode` monta 2× em dev.** Efeito de inicialização sem trava (`useRef`)
-   duplica mensagem e debita crédito em dobro. Em produção não acontece — dá para não
-   perceber.
+2. **Inicialização do funil roda uma vez.** O chat abre e o crédito local é debitado uma
+   única vez por entrada; ao mexer em `TrialFlow.vue`, mantenha a trava.
 3. **Prometer o que não aconteceu.** A tela final só diz "enviamos por e-mail" quando a API
    confirma que enviou (`email_enviado`). Mantenha esse cuidado em toda promessa nova.
 
