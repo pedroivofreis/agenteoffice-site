@@ -7,6 +7,7 @@ import { PLANS, NOTA_MIGRACAO, LINHA_CREDIBILIDADE } from '../lib/data.js'
 import { precoDoPlano } from '../lib/precos.js'
 import { maskCpfCnpj, maskPhoneBR, usernameFromEmail } from '../lib/masks.js'
 import { assinarPlano, urlEntrarNoApp } from './api.js'
+import { cpfCnpjError, emailError, focusFirstInvalid, phoneError } from '../lib/validation.js'
 import { trackMeta } from '../lib/metaPixel.js'
 
 const props = defineProps({
@@ -36,6 +37,18 @@ const showCoupon = ref(false)
 const sending = ref(false)
 const error = ref('')
 const done = ref(null)
+const fieldErrors = reactive({})
+const formEl = ref(null)
+
+const FIELD_RULES = {
+  agencia_email: emailError,
+  agencia_telefone: phoneError,
+  agencia_cnpj: (v) => (String(v || '').trim() ? cpfCnpjError(v) : 'Informe um CPF ou CNPJ — vai na nota fiscal.'),
+}
+
+function checkField(key) {
+  if (String(form[key] || '').trim()) fieldErrors[key] = FIELD_RULES[key](form[key])
+}
 
 const chargeNote = computed(() => {
   if (!price.value) return ''
@@ -54,14 +67,15 @@ function setField(key, e) {
   if (key === 'coupon') v = v.toUpperCase()
   form[key] = v
   e.target.value = v
+  if (fieldErrors[key]) fieldErrors[key] = FIELD_RULES[key](v)
   if (key === 'agencia_email' && !usernameTouched.value) form.admin_username = usernameFromEmail(v)
 }
 
 async function submit() {
   error.value = ''
-  const doc = form.agencia_cnpj.replace(/\D/g, '')
-  if (doc.length !== 11 && doc.length !== 14) {
-    error.value = 'Informe um CPF (11 dígitos) ou CNPJ (14 dígitos) — vai na nota fiscal.'
+  for (const [key, rule] of Object.entries(FIELD_RULES)) fieldErrors[key] = rule(form[key])
+  if (Object.values(fieldErrors).some(Boolean)) {
+    focusFirstInvalid(formEl.value, fieldErrors, Object.keys(FIELD_RULES))
     return
   }
   if (form.admin_senha.length < 6) {
@@ -155,7 +169,7 @@ async function submit() {
           </a>
         </div>
 
-        <form v-else class="form" @submit.prevent="submit">
+        <form v-else ref="formEl" class="form" @submit.prevent="submit">
           <div class="head">
             <h2 id="checkout-title">Assinar o {{ plan.name }}</h2>
             <p>Você entra no sistema assim que confirmar. Sem esperar o pagamento.</p>
@@ -167,15 +181,15 @@ async function submit() {
             <FormField label="Seu nome">
               <input :value="form.admin_nome" required autocomplete="name" placeholder="Ex.: Rafaela Moura" @input="setField('admin_nome', $event)" />
             </FormField>
-            <FormField label="E-mail">
-              <input :value="form.agencia_email" required type="email" autocomplete="email" placeholder="voce@suaagencia.com.br" @input="setField('agencia_email', $event)" />
+            <FormField label="E-mail" :error="fieldErrors.agencia_email">
+              <input :value="form.agencia_email" required type="email" name="agencia_email" :aria-invalid="fieldErrors.agencia_email ? 'true' : undefined" autocomplete="email" placeholder="voce@suaagencia.com.br" @input="setField('agencia_email', $event)" @blur="checkField('agencia_email')" />
             </FormField>
-            <FormField label="WhatsApp">
-              <input :value="form.agencia_telefone" required inputmode="numeric" autocomplete="tel" placeholder="(11) 98765-4321" @input="setField('agencia_telefone', $event)" />
+            <FormField label="WhatsApp" :error="fieldErrors.agencia_telefone">
+              <input :value="form.agencia_telefone" required inputmode="tel" name="agencia_telefone" :aria-invalid="fieldErrors.agencia_telefone ? 'true' : undefined" autocomplete="tel" placeholder="(11) 98765-4321" @input="setField('agencia_telefone', $event)" @blur="checkField('agencia_telefone')" />
             </FormField>
           </div>
-          <FormField label="CPF ou CNPJ" hint="Para a nota fiscal e a cobrança no Asaas.">
-            <input :value="form.agencia_cnpj" required inputmode="numeric" placeholder="000.000.000-00 ou 00.000.000/0001-00" @input="setField('agencia_cnpj', $event)" />
+          <FormField label="CPF ou CNPJ" hint="Para a nota fiscal e a cobrança no Asaas." :error="fieldErrors.agencia_cnpj">
+            <input :value="form.agencia_cnpj" required inputmode="numeric" name="agencia_cnpj" :aria-invalid="fieldErrors.agencia_cnpj ? 'true' : undefined" placeholder="000.000.000-00 ou 00.000.000/0001-00" @input="setField('agencia_cnpj', $event)" @blur="checkField('agencia_cnpj')" />
           </FormField>
           <div class="two">
             <FormField label="Usuário para entrar">
