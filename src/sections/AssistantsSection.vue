@@ -14,7 +14,7 @@ const BRANDS = [
   { name: 'Claude', svg: claude },
   { name: 'Muse', svg: muse, badge: 'Novidade' },
   { name: 'WhatsApp', svg: whatsapp },
-  { name: 'Android', svg: android, badge: 'Em breve', soon: true },
+  { name: 'Android', svg: android, badge: 'Novo' },
   { name: 'iOS', svg: apple, badge: 'Em breve', soon: true },
 ]
 </script>
@@ -25,7 +25,7 @@ const BRANDS = [
       <div class="copy">
         <h2>A Mariá trabalha onde você está.</h2>
         <p>
-          Conecte o AgenteOffice ao assistente que você já usa e peça do seu jeito: criar a viagem, ver o que falta receber, mandar a proposta de novo. Sem abrir o sistema. E logo mais no app do AgenteOffice para Android e iOS.
+          Conecte o AgenteOffice ao assistente que você já usa e peça do seu jeito: criar a viagem, ver o que falta receber, mandar a proposta de novo. Sem abrir o sistema. E no app do AgenteOffice, já no Google Play e em breve no iPhone.
         </p>
         <a :href="MCP_URL" class="btn btn-primary" target="_blank" rel="noopener">Quero saber mais</a>
       </div>
