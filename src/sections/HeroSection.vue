@@ -1,5 +1,6 @@
 <script setup>
 import HeroScene from '../components/HeroScene.vue'
+import StoreBadges from '../components/StoreBadges.vue'
 import { openSignup } from '../lib/funnel.js'
 </script>
 
@@ -16,6 +17,10 @@ import { openSignup } from '../lib/funnel.js'
           <a href="#testar" class="btn btn-ghost">Testar a Mariá agora</a>
         </div>
         <p class="fine">Grátis para sempre: 3 viagens por mês, sem cartão de crédito.</p>
+        <div class="apps">
+          <span class="apps-label">A agência no celular</span>
+          <StoreBadges />
+        </div>
       </div>
       <div class="scene">
         <HeroScene />
@@ -67,6 +72,18 @@ h1 {
   margin-top: 16px;
   font-size: 13.5px;
   color: var(--muted);
+}
+
+.apps {
+  margin-top: 26px;
+}
+
+.apps-label {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
 }
 
 @media (max-width: 960px) {
