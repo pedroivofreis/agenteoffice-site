@@ -61,7 +61,7 @@ function ctaClass(plan) {
               <span>{{ f }}</span>
             </li>
           </ul>
-          <button type="button" class="btn cta" :class="ctaClass(p)" @click="choose(p)">{{ p.cta }}</button>
+          <button type="button" class="btn cta" :class="ctaClass(p)" :data-track="`plano_${p.slug}`" @click="choose(p)">{{ p.cta }}</button>
         </article>
       </div>
 

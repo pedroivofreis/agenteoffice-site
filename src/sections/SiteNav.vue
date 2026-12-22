@@ -16,8 +16,8 @@ import { openSignup } from '../lib/funnel.js'
         <a href="/blog">Blog</a>
       </nav>
       <div class="actions">
-        <a :href="APP_URL" class="enter">Entrar</a>
-        <button type="button" class="btn btn-primary small" @click="openSignup">Começar grátis</button>
+        <a :href="APP_URL" class="enter" data-track="entrar_nav">Entrar</a>
+        <button type="button" class="btn btn-primary small" data-track="comecar_gratis_nav" @click="openSignup">Começar grátis</button>
       </div>
     </div>
   </header>

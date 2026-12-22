@@ -106,6 +106,16 @@ describe('pages', () => {
     assert.doesNotMatch(html, /<\/script><script>alert/)
   })
 
+  it('loads the first-party telemetry and tags the ctas', () => {
+    const post = renderPost(POST)
+    const index = renderIndex({ posts: [POST], tags: POST.tags, page: 1 }).html
+    for (const html of [post, index]) {
+      assert.match(html, /<script type="module" src="\/telemetry.js"><\/script>/)
+      assert.match(html, /data-track="comecar_gratis_blog_nav"/)
+    }
+    assert.match(post, /data-track="comecar_gratis_blog_post"/)
+  })
+
   it('paginates the index', () => {
     const posts = Array.from({ length: 14 }, (_, i) => ({ ...POST, slug: `post-${i}`, title: `Post ${i}` }))
     const first = renderIndex({ posts, tags: POST.tags, page: 1 })

@@ -9,6 +9,7 @@ import { chime, estimateMs, nameClip, preloadClips, soundOn, speak, stopSpeaking
 import { criarContaGratis, googleClientId, urlDoApp } from '../trial/api.js'
 import GoogleButton from './GoogleButton.vue'
 import { trackMeta } from '../lib/metaPixel.js'
+import { trackFunnel } from '../lib/telemetry.js'
 import { googleProfile } from './google.js'
 
 const emit = defineEmits(['fechar'])
@@ -203,6 +204,7 @@ function onWhatsapp(e) {
 async function submit() {
   step.value = 'sending'
   play('sending')
+  trackFunnel('cadastro_enviado')
   const google = googleAccount.value
   try {
     account = await criarContaGratis({
@@ -229,6 +231,7 @@ async function submit() {
   }
   step.value = 'done'
   trackMeta('CompleteRegistration', { content_name: google ? 'cadastro-google' : 'cadastro' })
+  trackFunnel('cadastro_concluido')
   chime()
   const started = Date.now()
   await play('done')

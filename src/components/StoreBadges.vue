@@ -5,10 +5,10 @@ import { GOOGLE_PLAY_URL, APP_STORE_URL } from '../lib/lojas.js'
 
 <template>
   <div class="stores">
-    <a class="play" :href="GOOGLE_PLAY_URL" target="_blank" rel="noopener" aria-label="Baixar o AgenteOffice no Google Play">
+    <a class="play" :href="GOOGLE_PLAY_URL" data-track="google_play_hero" target="_blank" rel="noopener" aria-label="Baixar o AgenteOffice no Google Play">
       <img src="/lojas/google-play.png" alt="Disponível no Google Play" width="646" height="250" />
     </a>
-    <a v-if="APP_STORE_URL" class="ios" :href="APP_STORE_URL" target="_blank" rel="noopener">
+    <a v-if="APP_STORE_URL" class="ios" :href="APP_STORE_URL" data-track="app_store_hero" target="_blank" rel="noopener">
       <span class="logo" v-html="apple" />
       <span class="text"><small>Baixar na</small>App Store</span>
     </a>

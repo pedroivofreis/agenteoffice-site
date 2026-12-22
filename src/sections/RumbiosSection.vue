@@ -25,7 +25,7 @@ const POINTS = [
             <span>{{ p.text }}</span>
           </li>
         </ul>
-        <a :href="RUMBIOS_URL" class="btn btn-ghost" target="_blank" rel="noopener">Conhecer o Rumbios</a>
+        <a :href="RUMBIOS_URL" class="btn btn-ghost" data-track="conhecer_rumbios" target="_blank" rel="noopener">Conhecer o Rumbios</a>
       </div>
 
       <div class="visual">
