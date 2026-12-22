@@ -13,8 +13,8 @@ import { openSignup } from '../lib/funnel.js'
           Viagens, clientes, financeiro e propostas no mesmo lugar. A Mariá é a copilota da sua agência: cuida de tudo no sistema, no app, no WhatsApp, na sua IA e no Muse.
         </p>
         <div class="ctas">
-          <button type="button" class="btn btn-primary" @click="openSignup">Começar grátis</button>
-          <a href="#testar" class="btn btn-ghost">Testar a Mariá agora</a>
+          <button type="button" class="btn btn-primary" data-track="comecar_gratis_hero" @click="openSignup">Começar grátis</button>
+          <a href="#testar" class="btn btn-ghost" data-track="testar_maria_hero">Testar a Mariá agora</a>
         </div>
         <p class="fine">Grátis para sempre: 3 viagens por mês, sem cartão de crédito.</p>
         <div class="apps">

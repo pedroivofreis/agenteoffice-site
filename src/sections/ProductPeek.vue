@@ -36,7 +36,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section class="peek">
+  <section id="produto" class="peek">
     <div ref="box" class="page stage">
       <div class="tilt" :style="{ transform: `perspective(1600px) rotateX(${tilt}deg) scale(${1 - tilt / 160})` }">
         <BrowserFrame src="/telas/pipeline.webp" alt="Funil de viagens do AgenteOffice com a foto de cada destino" url="app.agenteoffice.com.br/viagens" />

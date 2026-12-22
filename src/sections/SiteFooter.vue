@@ -24,9 +24,9 @@ const year = new Date().getFullYear()
           </div>
           <div>
             <strong>Comece</strong>
-            <button type="button" @click="openSignup">Criar conta grátis</button>
-            <a :href="APP_URL">Já sou cliente</a>
-            <a :href="WHATSAPP_ESPECIALISTA_HREF" target="_blank" rel="noopener">Falar com a gente</a>
+            <button type="button" data-track="comecar_gratis_rodape" @click="openSignup">Criar conta grátis</button>
+            <a :href="APP_URL" data-track="entrar_rodape">Já sou cliente</a>
+            <a :href="WHATSAPP_ESPECIALISTA_HREF" target="_blank" rel="noopener" data-track="whatsapp_rodape">Falar com a gente</a>
           </div>
           <div>
             <strong>Metra</strong>

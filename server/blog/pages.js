@@ -26,7 +26,8 @@ const ANALYTICS = `
         t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
         y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
       })(window, document, "clarity", "script", "w0dl1rwfph");
-    </script>`
+    </script>
+    <script type="module" src="/telemetry.js"></script>`
 
 function jsonLd(data) {
   return `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`
@@ -44,8 +45,8 @@ function header() {
         <a href="/blog" class="current">Blog</a>
       </nav>
       <div class="actions">
-        <a href="${APP_URL}" class="enter">Entrar</a>
-        <a href="${SIGNUP_URL}" class="btn btn-primary small">Começar grátis</a>
+        <a href="${APP_URL}" class="enter" data-track="entrar_blog_nav">Entrar</a>
+        <a href="${SIGNUP_URL}" class="btn btn-primary small" data-track="comecar_gratis_blog_nav">Começar grátis</a>
       </div>
     </div>
   </header>`
@@ -287,8 +288,8 @@ function ctaBox() {
         <h2>Sua agência num lugar só, com a Mariá</h2>
         <p>Viagens, clientes, propostas e financeiro no mesmo sistema, e uma copilota de IA que faz o trabalho chato por você.</p>
         <div class="cta-actions">
-          <a href="${SIGNUP_URL}" class="btn btn-primary">Começar grátis</a>
-          <a href="${WHATSAPP_URL}" target="_blank" rel="noopener" class="btn btn-ghost">Falar com a gente</a>
+          <a href="${SIGNUP_URL}" class="btn btn-primary" data-track="comecar_gratis_blog_post">Começar grátis</a>
+          <a href="${WHATSAPP_URL}" target="_blank" rel="noopener" class="btn btn-ghost" data-track="whatsapp_blog_post">Falar com a gente</a>
         </div>
       </div>
     </aside>`

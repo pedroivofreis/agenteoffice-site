@@ -22,7 +22,7 @@ onBeforeUnmount(() => observer && observer.disconnect())
 </script>
 
 <template>
-  <section ref="root" class="silence" :class="{ seen }">
+  <section id="silencio" ref="root" class="silence" :class="{ seen }">
     <div class="page text">
       <p class="line l1">Você manda o <span>orçamento</span>.</p>
       <p class="line l2">O cliente manda</p>

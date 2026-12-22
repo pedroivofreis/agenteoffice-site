@@ -3,7 +3,7 @@ import { BEFORE_AFTER } from '../lib/content.js'
 </script>
 
 <template>
-  <section class="section before-after">
+  <section id="antes-e-depois" class="section before-after">
     <div class="page">
       <div class="section-head">
         <span class="eyebrow">O jeito antigo ficou para trás</span>

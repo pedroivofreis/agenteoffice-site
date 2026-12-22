@@ -10,6 +10,7 @@ import { analisar, gerarViagem, montarDeExtracao, CREDITOS_INICIAIS, CUSTO_VIAGE
 import { extrairArquivo, urlDoApp } from './api.js'
 import { extrairTextoPdf } from './pdf.js'
 import { trackMeta } from '../lib/metaPixel.js'
+import { trackFunnel } from '../lib/telemetry.js'
 
 const STORAGE = 'ao_trial'
 const STORAGE_CONTA = 'ao_trial_conta'
@@ -87,6 +88,7 @@ function iniciar() {
   if (iniciado) return
   iniciado = true
   trackMeta('ViewContent', { content_name: 'monte-a-viagem' })
+  trackFunnel('teste_iniciado')
   let l = lead.value
   try {
     const salvo = JSON.parse(localStorage.getItem(STORAGE) || 'null')
@@ -131,6 +133,7 @@ function onUnlockEmail(email) {
 
 function onContaCriada({ agencia, whats, conta: contaNova }) {
   trackMeta('CompleteRegistration', { content_name: 'monte-a-viagem' })
+  trackFunnel('teste_concluido')
   const novo = { ...lead.value, agencia, whats }
   lead.value = novo
   creditos.value = contaNova.creditos

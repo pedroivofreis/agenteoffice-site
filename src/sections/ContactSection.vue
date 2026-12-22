@@ -74,7 +74,7 @@ async function submit() {
           </li>
         </ul>
         <div class="cta">
-          <button type="button" class="btn btn-primary" @click="openSignup()">{{ CTA_TESTE }}</button>
+          <button type="button" class="btn btn-primary" data-track="comecar_gratis_contato" @click="openSignup()">{{ CTA_TESTE }}</button>
           <p>{{ NOTA_TESTE }}</p>
         </div>
       </div>
@@ -116,7 +116,7 @@ async function submit() {
         <FormField label="Mensagem (opcional)">
           <textarea v-model="form.msg" rows="3" placeholder="Quantos agentes? O que mais te interessa?" />
         </FormField>
-        <button type="submit" class="btn btn-primary submit" :disabled="sending">Falar com a gente</button>
+        <button type="submit" class="btn btn-primary submit" data-track="falar_com_a_gente_contato" :disabled="sending">Falar com a gente</button>
         <p class="note">Enviamos por e-mail e abrimos o WhatsApp com seus dados.</p>
       </form>
     </div>

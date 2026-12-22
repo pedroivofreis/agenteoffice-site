@@ -20,14 +20,14 @@ const BRANDS = [
 </script>
 
 <template>
-  <section class="assistants">
+  <section id="assistentes" class="assistants">
     <div class="page box">
       <div class="copy">
         <h2>A Mariá trabalha onde você está.</h2>
         <p>
           Conecte o AgenteOffice ao assistente que você já usa e peça do seu jeito: criar a viagem, ver o que falta receber, mandar a proposta de novo. Sem abrir o sistema. E no app do AgenteOffice, já no Google Play e em breve no iPhone.
         </p>
-        <a :href="MCP_URL" class="btn btn-primary" target="_blank" rel="noopener">Quero saber mais</a>
+        <a :href="MCP_URL" class="btn btn-primary" data-track="assistentes_saber_mais" target="_blank" rel="noopener">Quero saber mais</a>
       </div>
       <div class="where">
         <span class="label">Estamos no</span>
