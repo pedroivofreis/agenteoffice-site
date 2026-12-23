@@ -2,14 +2,16 @@
 defineProps({
   label: { type: String, required: true },
   hint: { type: String, default: '' },
+  error: { type: String, default: '' },
 })
 </script>
 
 <template>
-  <label class="field">
+  <label class="field" :class="{ invalid: error }">
     <span class="label">{{ label }}</span>
     <slot />
-    <span v-if="hint" class="hint">{{ hint }}</span>
+    <span v-if="error" class="field-error" role="alert">{{ error }}</span>
+    <span v-else-if="hint" class="hint">{{ hint }}</span>
   </label>
 </template>
 
@@ -48,6 +50,20 @@ defineProps({
 
 .field :slotted(textarea) {
   resize: none;
+}
+
+.field-error {
+  display: block;
+  margin-top: 5px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #b42318;
+}
+
+.invalid :slotted(input),
+.invalid :slotted(input:focus) {
+  border-color: #b42318;
+  box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.15);
 }
 
 .field :slotted(input::placeholder),

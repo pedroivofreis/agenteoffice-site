@@ -3,6 +3,8 @@ import { nextTick, onMounted, ref } from 'vue'
 import Maria from '../components/Maria.vue'
 import TrialScreen from './TrialScreen.vue'
 import { criarContaTrial, urlDoApp } from './api.js'
+import { maskPhoneBR } from '../lib/masks.js'
+import { phoneError } from '../lib/validation.js'
 
 const APP_URL = import.meta.env.VITE_APP_URL || 'https://app.agenteoffice.com.br'
 
@@ -16,24 +18,30 @@ const emit = defineEmits(['pronto', 'falhou', 'voltar'])
 const agencia = ref('')
 const whats = ref('')
 const erro = ref('')
+const whatsInvalid = ref(false)
 const enviando = ref(false)
 const conta = ref(null)
 const agenciaInput = ref(null)
 
-function maskPhoneBR(raw) {
-  const digits = String(raw || '').replace(/\D/g, '').slice(0, 11)
-  if (!digits) return ''
-  if (digits.length <= 2) return `(${digits}`
-  const rest = digits.slice(2)
-  if (rest.length <= 4) return `(${digits.slice(0, 2)}) ${rest}`
-  const cut = rest.length - 4
-  return `(${digits.slice(0, 2)}) ${rest.slice(0, cut)}-${rest.slice(cut)}`
+function whatsError(v) {
+  return String(v || '').trim() ? phoneError(v) : 'Informe o WhatsApp com DDD'
 }
 
 function onWhats(event) {
-  erro.value = ''
   whats.value = maskPhoneBR(event.target.value)
   event.target.value = whats.value
+  if (whatsInvalid.value) {
+    erro.value = whatsError(whats.value)
+    whatsInvalid.value = !!erro.value
+  } else {
+    erro.value = ''
+  }
+}
+
+function checkWhats() {
+  if (!whats.value.trim()) return
+  erro.value = whatsError(whats.value)
+  whatsInvalid.value = !!erro.value
 }
 
 async function criar() {
@@ -43,8 +51,10 @@ async function criar() {
     erro.value = 'Digite o nome da sua agência'
     return
   }
-  if (whats.value.replace(/\D/g, '').length < 10) {
-    erro.value = 'Informe o WhatsApp com DDD'
+  const invalid = whatsError(whats.value)
+  if (invalid) {
+    erro.value = invalid
+    whatsInvalid.value = true
     return
   }
   erro.value = ''
@@ -156,8 +166,9 @@ onMounted(() => nextTick(() => agenciaInput.value?.focus({ preventScroll: true }
             inputmode="numeric"
             autocomplete="tel-national"
             placeholder="(11) 98765-4321"
-            :aria-invalid="erro === 'Informe o WhatsApp com DDD'"
+            :aria-invalid="whatsInvalid"
             @input="onWhats"
+            @blur="checkWhats"
           />
         </label>
 

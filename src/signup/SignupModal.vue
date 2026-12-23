@@ -5,6 +5,7 @@ import FormField from '../components/FormField.vue'
 import Maria from '../components/Maria.vue'
 import { APP_URL as DEFAULT_APP_URL } from '../lib/data.js'
 import { maskPhoneBR } from '../lib/masks.js'
+import { emailError, focusFirstInvalid, phoneError } from '../lib/validation.js'
 import { chime, estimateMs, nameClip, preloadClips, soundOn, speak, stopSpeaking, supported } from '../lib/voice.js'
 import { criarContaGratis, googleClientId, urlDoApp } from '../trial/api.js'
 import GoogleButton from './GoogleButton.vue'
@@ -19,7 +20,6 @@ const LOGIN_URL = `${APP_URL}/app/login`
 const DESTINATION_IN_APP = '/app/pipeline?novo=completo'
 const STEPS = ['nome', 'agencia', 'senha', 'contato']
 const GOOGLE_STEPS = ['nome', 'agencia', 'contato']
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 const form = reactive({ nome: '', agencia: '', senha: '', whatsapp: '', email: '' })
 const step = ref('nome')
@@ -30,6 +30,7 @@ const talking = ref(false)
 const line = ref('')
 const typed = ref('')
 const error = ref('')
+const fieldErrors = reactive({ whatsapp: '', email: '' })
 const showPassword = ref(false)
 const hiding = ref(false)
 const fields = ref(null)
@@ -150,20 +151,33 @@ function goTo(name) {
   play(name)
 }
 
+const CONTACT_RULES = {
+  whatsapp: (v) => (String(v || '').trim() ? phoneError(v) : 'Informe o WhatsApp com DDD.'),
+  email: (v) => (String(v || '').trim() ? emailError(v) : 'Informe o e-mail: é com ele que você entra.'),
+}
+
+function checkContact(key) {
+  if (String(form[key] || '').trim()) fieldErrors[key] = CONTACT_RULES[key](form[key])
+}
+
 function validate() {
   if (step.value === 'nome' && form.nome.trim().length < 2) return 'Me conta seu nome para eu saber com quem estou falando.'
   if (step.value === 'agencia' && form.agencia.trim().length < 2) return 'Qual é o nome da sua agência?'
   if (step.value === 'senha' && form.senha.length < 6) return 'A senha precisa ter pelo menos 6 caracteres.'
-  if (step.value === 'contato') {
-    if (form.whatsapp.replace(/\D/g, '').length < 10) return 'Informe o WhatsApp com DDD.'
-    if (!googleAccount.value && !EMAIL_RE.test(form.email.trim())) return 'Confira o e-mail: é com ele que você entra.'
-  }
   return ''
 }
 
 function next() {
   error.value = validate()
   if (error.value) return
+  if (step.value === 'contato') {
+    fieldErrors.whatsapp = CONTACT_RULES.whatsapp(form.whatsapp)
+    fieldErrors.email = googleAccount.value ? '' : CONTACT_RULES.email(form.email)
+    if (fieldErrors.whatsapp || fieldErrors.email) {
+      focusFirstInvalid(fields.value, fieldErrors, ['whatsapp', 'email'])
+      return
+    }
+  }
   const i = stepIndex.value
   if (i < steps.value.length - 1) {
     goTo(steps.value[i + 1])
@@ -199,6 +213,12 @@ function onWhatsapp(e) {
   const masked = maskPhoneBR(e.target.value)
   form.whatsapp = masked
   e.target.value = masked
+  if (fieldErrors.whatsapp) fieldErrors.whatsapp = CONTACT_RULES.whatsapp(masked)
+}
+
+function onEmail(e) {
+  form.email = e.target.value
+  if (fieldErrors.email) fieldErrors.email = CONTACT_RULES.email(form.email)
 }
 
 async function submit() {
@@ -340,14 +360,14 @@ onBeforeUnmount(() => {
             </div>
           </FormField>
           <template v-else>
-            <FormField label="WhatsApp">
-              <input :value="form.whatsapp" inputmode="numeric" autocomplete="tel" placeholder="(11) 98765-4321" @input="onWhatsapp" />
+            <FormField label="WhatsApp" :error="fieldErrors.whatsapp">
+              <input :value="form.whatsapp" name="whatsapp" inputmode="tel" autocomplete="tel" placeholder="(11) 98765-4321" :aria-invalid="fieldErrors.whatsapp ? 'true' : undefined" @input="onWhatsapp" @blur="checkContact('whatsapp')" />
             </FormField>
             <FormField v-if="googleAccount" label="E-mail" hint="Você entra no AgenteOffice com esta conta Google.">
               <input :value="googleAccount.email" type="email" readonly />
             </FormField>
-            <FormField v-else label="E-mail" hint="É com ele e a senha que você entra no AgenteOffice.">
-              <input v-model="form.email" type="email" autocomplete="email" placeholder="voce@suaagencia.com.br" />
+            <FormField v-else label="E-mail" hint="É com ele e a senha que você entra no AgenteOffice." :error="fieldErrors.email">
+              <input :value="form.email" name="email" type="email" autocomplete="email" placeholder="voce@suaagencia.com.br" :aria-invalid="fieldErrors.email ? 'true' : undefined" @input="onEmail" @blur="checkContact('email')" />
             </FormField>
           </template>
         </div>
