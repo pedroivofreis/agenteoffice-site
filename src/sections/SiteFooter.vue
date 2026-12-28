@@ -47,6 +47,7 @@ const year = new Date().getFullYear()
         <img src="/selos/pit-sjc.png" alt="PIT · Parque de Inovação Tecnológica São José dos Campos" />
         <span class="txt">O AgenteOffice é acelerado pelo Nexus, o hub de inovação do Parque de Inovação Tecnológica São José dos Campos.</span>
       </a>
+      <p class="inception">O AgenteOffice é membro do <strong>NVIDIA Inception</strong>, o programa da NVIDIA para startups.</p>
       <div class="bottom">
         <span>© {{ year }} AgenteOffice. Um produto da <a href="https://somosmetra.com.br" target="_blank" rel="noopener">Metra</a>.</span>
         <span>Metra Tecnologia Desenvolvimento de Software Customizável Ltda. · CNPJ 69.285.469/0001-10</span>
@@ -145,6 +146,18 @@ const year = new Date().getFullYear()
   font-size: 13.5px;
   line-height: 1.45;
   color: var(--ink-soft);
+}
+
+.inception {
+  margin-top: 16px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.inception strong {
+  font-weight: 600;
+  color: var(--ink);
 }
 
 .bottom {
