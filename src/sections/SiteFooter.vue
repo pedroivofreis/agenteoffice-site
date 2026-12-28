@@ -47,6 +47,10 @@ const year = new Date().getFullYear()
         <img src="/selos/pit-sjc.png" alt="PIT · Parque de Inovação Tecnológica São José dos Campos" />
         <span class="txt">O AgenteOffice é acelerado pelo Nexus, o hub de inovação do Parque de Inovação Tecnológica São José dos Campos.</span>
       </a>
+      <div class="inception">
+        <img src="/selos/nvidia-inception.svg" alt="NVIDIA Inception Program" width="500" height="216" loading="lazy" />
+        <p>O AgenteOffice é membro do <strong>NVIDIA Inception</strong>, o programa da NVIDIA para startups.</p>
+      </div>
       <div class="bottom">
         <span>© {{ year }} AgenteOffice. Um produto da <a href="https://somosmetra.com.br" target="_blank" rel="noopener">Metra</a>.</span>
         <span>Metra Tecnologia Desenvolvimento de Software Customizável Ltda. · CNPJ 69.285.469/0001-10</span>
@@ -147,6 +151,29 @@ const year = new Date().getFullYear()
   color: var(--ink-soft);
 }
 
+.inception {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 560px;
+  margin-top: 16px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.inception img {
+  flex: none;
+  width: 170px;
+  margin-left: -9px;
+  height: auto;
+}
+
+.inception strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
 .bottom {
   display: flex;
   justify-content: space-between;
@@ -165,6 +192,12 @@ const year = new Date().getFullYear()
 
   .park {
     flex-wrap: wrap;
+  }
+
+  .inception {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
   }
 }
 </style>

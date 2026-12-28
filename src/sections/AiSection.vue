@@ -12,6 +12,10 @@ import { SKILLS } from '../lib/content.js'
         <p>
           A Mariá não é um robô de perguntas prontas. Ela tem acesso ao seu AgenteOffice e executa, do cadastro do cliente ao lançamento do pagamento.
         </p>
+        <div class="inception">
+          <img src="/selos/nvidia-inception.svg" alt="NVIDIA Inception Program" width="500" height="216" loading="lazy" />
+          <p>O AgenteOffice, casa da Mariá, é membro do programa da NVIDIA para startups.</p>
+        </div>
         <div class="figure">
           <Maria expression="thinking" />
         </div>
@@ -57,6 +61,27 @@ import { SKILLS } from '../lib/content.js'
   font-size: 18px;
   line-height: 1.55;
   color: var(--ink-soft);
+}
+
+.inception {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 480px;
+  margin-top: 24px;
+}
+
+.inception img {
+  flex: none;
+  width: 210px;
+  margin-left: -11px;
+  height: auto;
+}
+
+.intro .inception p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.45;
 }
 
 .figure {
@@ -146,6 +171,14 @@ import { SKILLS } from '../lib/content.js'
 
   .intro {
     position: static;
+  }
+}
+
+@media (max-width: 700px) {
+  .inception {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
   }
 }
 </style>
