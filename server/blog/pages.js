@@ -60,7 +60,7 @@ function footer() {
       <div class="footer-top">
         <div class="brand">
           <img src="/logo_hor_col.png" alt="AgenteOffice" class="footer-logo" width="150" height="30" loading="lazy" />
-          <p>O sistema da agência de viagem, com a Mariá, a copilota da sua agência.</p>
+          <p>CRM e sistema para agência de viagens, com a Mariá, a copilota da sua agência.</p>
         </div>
         <nav class="cols" aria-label="Rodapé">
           <div>
