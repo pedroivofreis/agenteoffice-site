@@ -9,7 +9,7 @@ const users = `${USUARIOS_EMBARQUE} usuário${USUARIOS_EMBARQUE === 1 ? '' : 's'
 export const FAQ = [
   {
     q: 'O que é o AgenteOffice?',
-    a: 'É um sistema para agências e agentes de viagens: CRM com funil de vendas, propostas, clientes, agenda, financeiro, grupos e excursões no mesmo lugar. Junto vem a Mariá, uma copilota com inteligência artificial que monta viagens e faz tarefas dentro do sistema.',
+    a: 'É um CRM e sistema de gestão para agências e agentes de viagens: funil de vendas, propostas, clientes, agenda, financeiro, grupos e excursões no mesmo lugar. Junto vem a Mariá, uma copilota com inteligência artificial que monta viagens e faz tarefas dentro do sistema.',
   },
   {
     q: 'Quanto custa? Tem plano grátis?',
@@ -46,7 +46,7 @@ export const FAQ = [
   },
   {
     q: 'Tem aplicativo para celular?',
-    a: 'Tem, para Android, no Google Play, e para iPhone, na App Store. O seu cliente também pode acompanhar a viagem pelo Rumbios, o app do viajante, com roteiro, reservas e vouchers.',
+    a: 'Tem, e é novidade: o app está no Google Play, para Android, e na App Store, para iPhone. Baixar é grátis e ele funciona em todos os planos, com o mesmo login do computador. O seu cliente também pode acompanhar a viagem pelo Rumbios, o app do viajante, com roteiro, reservas e vouchers.',
   },
   {
     q: 'Já uso outro sistema. Consigo trazer meus dados?',

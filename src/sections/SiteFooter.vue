@@ -11,7 +11,7 @@ const year = new Date().getFullYear()
       <div class="top">
         <div class="brand">
           <img src="/logo_hor_col.png" alt="AgenteOffice" class="logo" />
-          <p>O sistema da agência de viagem, com a Mariá, a copilota da sua agência.</p>
+          <p>CRM e sistema para agência de viagens, com a Mariá, a copilota da sua agência.</p>
         </div>
         <nav class="cols" aria-label="Rodapé">
           <div>

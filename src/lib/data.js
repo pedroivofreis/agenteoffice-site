@@ -128,7 +128,7 @@ export const COMPARATIVO = [
   {
     grupo: 'Plataforma',
     itens: [
-      ['App no celular (instalável)', [true, true, true]],
+      ['Novidade: app para iPhone e Android, grátis nas lojas', [true, true, true]],
       ['Usuários', ['1', String(USUARIOS_EMBARQUE), 'Ilimitados']],
       ['Migração gratuita do seu sistema atual*', [false, true, true]],
       ['Suporte', ['Central de ajuda', 'E-mail', 'Prioritário + onboarding']],

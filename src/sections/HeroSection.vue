@@ -10,7 +10,7 @@ import { openSignup } from '../lib/funnel.js'
       <div class="copy">
         <h1>Sua viagem inteira num lugar só. <span class="accent">E uma copilota que trabalha de verdade.</span></h1>
         <p class="lead">
-          Viagens, clientes, financeiro e propostas no mesmo lugar. A Mariá é a copilota da sua agência: cuida de tudo no sistema, no app, no WhatsApp, na sua IA e no Muse.
+          O CRM e o sistema da sua agência de viagens: propostas, clientes e financeiro no mesmo lugar. A Mariá é a copilota: cuida de tudo no sistema, no app, no WhatsApp, na sua IA e no Muse.
         </p>
         <div class="ctas">
           <button type="button" class="btn btn-primary" data-track="comecar_gratis_hero" @click="openSignup">Começar grátis</button>
