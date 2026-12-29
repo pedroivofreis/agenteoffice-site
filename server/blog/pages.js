@@ -80,6 +80,7 @@ function footer() {
             <strong>Legal</strong>
             <a href="/termos/">Termos de uso</a>
             <a href="/privacidade/">Privacidade</a>
+            <a href="/seguranca/">Segurança</a>
             <a href="/exclusao-de-dados/">Exclusão de dados</a>
           </div>
         </nav>
@@ -419,7 +420,7 @@ export function renderUnavailable() {
   })
 }
 
-const STATIC_PAGES = ['/', '/blog', '/termos/', '/privacidade/', '/exclusao-de-dados/']
+const STATIC_PAGES = ['/', '/blog', '/termos/', '/privacidade/', '/seguranca/', '/exclusao-de-dados/']
 
 function xml(value) {
   return e(value)
