@@ -31,7 +31,6 @@ const year = new Date().getFullYear()
           </div>
           <div>
             <strong>Metra</strong>
-            <a href="https://agentepay.agenteoffice.com.br" target="_blank" rel="noopener">Agente Cash</a>
             <a href="https://somosmetra.com.br" target="_blank" rel="noopener">Sobre a Metra</a>
           </div>
           <div>
