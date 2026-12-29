@@ -20,6 +20,7 @@ const year = new Date().getFullYear()
             <a href="#financeiro">Financeiro</a>
             <a href="#rumbios">Rumbios</a>
             <a href="#planos">Planos</a>
+            <a href="#perguntas">Perguntas frequentes</a>
             <a href="/blog">Blog</a>
           </div>
           <div>
