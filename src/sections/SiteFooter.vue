@@ -38,6 +38,7 @@ const year = new Date().getFullYear()
             <strong>Legal</strong>
             <a href="/termos/">Termos de uso</a>
             <a href="/privacidade/">Privacidade</a>
+            <a href="/seguranca/">Segurança</a>
             <a href="/exclusao-de-dados/">Exclusão de dados</a>
           </div>
         </nav>

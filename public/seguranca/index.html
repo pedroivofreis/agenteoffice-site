@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Segurança dos dados da sua agência · AgenteOffice</title>
+  <meta name="description" content="Como o AgenteOffice protege os dados da sua agência e dos seus viajantes: acesso, permissões da equipe, inteligência artificial, LGPD e exclusão de dados." />
+  <link rel="icon" href="/favicon.svg" />
+  <link rel="stylesheet" href="/legal.css" />
+  <script type="module" src="/telemetry.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <a href="/"><img src="/logo_hor_col.png" alt="AgenteOffice" /></a>
+      <nav><a href="/termos">Termos</a><a href="/privacidade">Privacidade</a><a href="/seguranca">Segurança</a><a href="/exclusao-de-dados">Exclusão de dados</a></nav>
+    </div>
+  </header>
+
+  <main>
+    <h1>Segurança dos dados da sua agência</h1>
+    <p class="meta">Última atualização: 29 de dezembro de 2026</p>
+
+    <p>Sua agência guarda no AgenteOffice documentos de viajantes, valores e conversas. Esta página explica como protegemos essas informações e o que você controla.</p>
+
+    <h2>Cada agência só vê o que é dela</h2>
+    <p>Os dados são separados por agência. Toda consulta ao sistema é limitada à agência de quem está conectado, e essa separação é verificada por testes automáticos.</p>
+
+    <h2>Você decide o que cada pessoa acessa</h2>
+    <p>Quem administra a agência escolhe o perfil de cada usuário:</p>
+    <ul>
+      <li><strong>Admin:</strong> acesso completo, incluindo a equipe e a assinatura.</li>
+      <li><strong>Financeiro:</strong> trabalha com recebimentos, pagamentos e comissões.</li>
+      <li><strong>Agente geral:</strong> atende e vende, sem o menu Financeiro.</li>
+      <li><strong>Agente sem financeiro:</strong> vê só as próprias viagens.</li>
+      <li><strong>Visualizador:</strong> consulta, mas não altera nada.</li>
+    </ul>
+    <p>Quando você desativa um usuário, as sessões dele no app são encerradas e o acesso é bloqueado.</p>
+
+    <h2>Senhas e acesso</h2>
+    <ul>
+      <li>Não guardamos a sua senha. Guardamos só um código gerado a partir dela (bcrypt), que não permite ler a senha original.</li>
+      <li>Você também pode entrar com a sua conta Google ou Apple.</li>
+      <li>Em <strong>Ajustes → Minha conta → Aparelhos conectados</strong>, você vê os celulares conectados e pode sair de um deles ou de todos.</li>
+      <li>Trocar a senha encerra as sessões abertas nos celulares.</li>
+      <li>As senhas dos portais de fornecedores que você salva no sistema ficam cifradas.</li>
+      <li>A conexão com o site, o sistema e o app usa HTTPS.</li>
+    </ul>
+
+    <h2>Inteligência artificial</h2>
+    <ul>
+      <li>Dentro do sistema, a Mariá segue as regras de acesso do perfil de quem está usando.</li>
+      <li>Usamos a OpenAI para processar os pedidos. Esse serviço não usa os dados da sua agência para treinar modelos e pode guardá-los por até 30 dias para monitorar abusos.</li>
+      <li>Não guardamos as gravações de voz, só o texto transcrito.</li>
+      <li>Ao conectar o ChatGPT, o Claude ou outro assistente, você escolhe se ele só consulta ou se também altera. Antes de excluir algo ou enviar para fora do sistema, ele mostra uma prévia e pede a sua confirmação.</li>
+      <li>Você pode desconectar um assistente quando quiser, em <a href="https://mcp.agenteoffice.com.br/conexoes">mcp.agenteoffice.com.br/conexoes</a>.</li>
+    </ul>
+
+    <h2>LGPD</h2>
+    <p>Os dados dos seus clientes são da sua agência. Pela LGPD, a agência é a controladora e o AgenteOffice é o operador: usamos esses dados só para prestar o serviço. Não vendemos dados e não os usamos para publicidade.</p>
+    <p>A <a href="/privacidade">política de privacidade</a> lista os dados que tratamos, por quanto tempo e com quais fornecedores.</p>
+
+    <h2>Onde os dados ficam</h2>
+    <p>O servidor e o banco de dados ficam na Railway. O site e o sistema no navegador ficam na Vercel. Essas empresas podem tratar dados em servidores fora do Brasil, com as garantias previstas na LGPD.</p>
+
+    <h2>Se você quiser sair</h2>
+    <ul>
+      <li>Nos planos com financeiro, você baixa os lançamentos em planilha quando quiser.</li>
+      <li>Para pedir uma cópia de outros dados, escreva para <a href="mailto:privacidade@agenteoffice.com.br">privacidade@agenteoffice.com.br</a>.</li>
+      <li>Você pode excluir a sua conta sozinho, em <strong>Ajustes → Minha conta → Excluir conta</strong>. Quando a agência inteira é excluída, há 7 dias para desistir antes de tudo ser apagado. Veja os detalhes em <a href="/exclusao-de-dados">exclusão de dados</a>.</li>
+    </ul>
+
+    <h2>Encontrou um problema de segurança?</h2>
+    <p>Escreva para <a href="mailto:privacidade@agenteoffice.com.br">privacidade@agenteoffice.com.br</a> com o assunto <strong>"Segurança"</strong> e conte o que aconteceu e como repetir. Por favor, não acesse nem divulgue dados de outras pessoas.</p>
+  </main>
+
+  <footer>
+    <div class="top-inner"><span>AgenteOffice</span><a href="mailto:privacidade@agenteoffice.com.br">privacidade@agenteoffice.com.br</a></div>
+  </footer>
+</body>
+</html>
