@@ -15,7 +15,7 @@ const BRANDS = [
   { name: 'Muse', svg: muse, badge: 'Novidade' },
   { name: 'WhatsApp', svg: whatsapp },
   { name: 'Android', svg: android, badge: 'Novo' },
-  { name: 'iOS', svg: apple, badge: 'Em breve', soon: true },
+  { name: 'iOS', svg: apple, badge: 'Novo' },
 ]
 </script>
 
@@ -25,7 +25,7 @@ const BRANDS = [
       <div class="copy">
         <h2>A Mariá trabalha onde você está.</h2>
         <p>
-          Conecte o AgenteOffice ao assistente que você já usa e peça do seu jeito: criar a viagem, ver o que falta receber, mandar a proposta de novo. Sem abrir o sistema. E no app do AgenteOffice, já no Google Play e em breve no iPhone.
+          Conecte o AgenteOffice ao assistente que você já usa e peça do seu jeito: criar a viagem, ver o que falta receber, mandar a proposta de novo. Sem abrir o sistema. E no app do AgenteOffice, já no Google Play e na App Store.
         </p>
         <a :href="MCP_URL" class="btn btn-primary" data-track="assistentes_saber_mais" target="_blank" rel="noopener">Quero saber mais</a>
       </div>
@@ -35,7 +35,7 @@ const BRANDS = [
           <li v-for="b in BRANDS" :key="b.name">
             <span class="logo" v-html="b.svg" />
             <span class="name">{{ b.name }}</span>
-            <span v-if="b.badge" class="badge" :class="{ soon: b.soon }">{{ b.badge }}</span>
+            <span v-if="b.badge" class="badge">{{ b.badge }}</span>
           </li>
         </ul>
         <div class="maria">
@@ -138,12 +138,6 @@ li:hover {
   font-weight: 600;
   color: #ffffff;
   background: var(--orange);
-}
-
-.badge.soon {
-  color: var(--green-deep);
-  background: var(--green-soft);
-  border: 1px solid var(--green-line);
 }
 
 .maria {
