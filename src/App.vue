@@ -13,6 +13,7 @@ import AiSection from './sections/AiSection.vue'
 import FinanceSection from './sections/FinanceSection.vue'
 import ProposalSection from './sections/ProposalSection.vue'
 import PlansSection from './sections/PlansSection.vue'
+import FaqSection from './sections/FaqSection.vue'
 import ContactSection from './sections/ContactSection.vue'
 import SiteFooter from './sections/SiteFooter.vue'
 import SignupModal from './signup/SignupModal.vue'
@@ -48,6 +49,7 @@ const trialKey = (inicio) => (typeof inicio.valor === 'string' ? inicio.valor : 
     <FinanceSection />
     <ProposalSection />
     <PlansSection />
+    <FaqSection />
     <ContactSection />
   </main>
   <SiteFooter />
