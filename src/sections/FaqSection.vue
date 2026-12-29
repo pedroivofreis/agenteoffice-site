@@ -21,7 +21,10 @@ import { WHATSAPP_ESPECIALISTA_HREF } from '../lib/data.js'
               <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </summary>
-          <p>{{ item.a }}</p>
+          <p>
+            {{ item.a }}
+            <a v-if="item.link" :href="item.link.href" data-track="faq_conectar_ia" target="_blank" rel="noopener">{{ item.link.text }}</a>
+          </p>
         </details>
       </div>
     </div>
@@ -111,6 +114,13 @@ details p {
   font-size: 16px;
   line-height: 1.6;
   color: var(--ink-soft);
+}
+
+details a {
+  font-weight: 600;
+  color: var(--green-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 @media (max-width: 960px) {

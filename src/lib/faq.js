@@ -25,11 +25,16 @@ export const FAQ = [
   },
   {
     q: 'O que a Mariá, a inteligência artificial, faz?',
-    a: 'Ela monta a viagem a partir da cotação, cadastra clientes, lança pagamentos, cria tarefas e avisa sobre prazos. Também dá para conectar o AgenteOffice ao ChatGPT ou ao Claude e pedir por lá. O que ela faz varia conforme o plano.',
+    a: 'Ela monta a viagem a partir da cotação, cadastra clientes, lança pagamentos, cria tarefas e avisa sobre prazos. O que ela faz varia conforme o plano.',
   },
   {
     q: 'A Mariá funciona no WhatsApp?',
     a: 'Funciona, por texto, foto ou áudio. Você pede e ela registra no sistema. A ativação no WhatsApp é feita agência por agência: fale com a gente para ligar na sua.',
+  },
+  {
+    q: 'Dá para usar o AgenteOffice dentro do ChatGPT ou do Claude?',
+    a: 'Dá. O AgenteOffice tem um conector próprio, no padrão MCP, que liga o sistema ao seu assistente de IA. Você pede em português, por exemplo “cria uma viagem para Lisboa em maio” ou “quem está com parcela atrasada?”, e ele consulta e altera o seu AgenteOffice com as permissões do seu usuário. No Claude funciona até no plano gratuito; no ChatGPT, é preciso ter um plano pago compatível, como Plus, Pro, Business ou Enterprise.',
+    link: { href: 'https://mcp.agenteoffice.com.br/', text: 'Ver como conectar' },
   },
   {
     q: 'Dá para controlar comissões e pagamentos de fornecedores?',
